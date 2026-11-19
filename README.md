@@ -24,7 +24,7 @@ npm run example
 npm audit
 ```
 
-Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and include declarations. No npm publication is implied by the package name; the frontend currently uses a sibling checkout. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and include declarations. The frontend pins a public Git revision. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Transaction failures
 
