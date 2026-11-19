@@ -26,6 +26,10 @@ npm audit
 
 Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and include declarations. No npm publication is implied by the package name; the frontend currently uses a sibling checkout. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Transaction failures
+
+RPC wallet operations expose `LiquiVaultTransactionError` with a `stage` and an optional transaction hash or simulation contract code. When `outcomeUnknown` is true, look up the reported hash before retrying. An interrupted submission or confirmation can still settle on-chain.
+
 ## Read and preview
 
 ```ts

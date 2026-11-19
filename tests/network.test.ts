@@ -89,6 +89,23 @@ it("decodes contract field names, numeric enums, timestamps and IDs", () => {
     status: "Issued",
   });
 });
+it("exposes the contract code from a Soroban simulation error", async () => {
+  const server = {
+    simulateTransaction: vi.fn().mockResolvedValue({
+      error: "HostError: Error(Contract, #16)",
+      latestLedger: 123,
+      events: [],
+    }),
+  };
+  const helper = new StellarRpcHelper(config, server as unknown as rpc.Server);
+  await expect(
+    helper.simulateTransaction(transaction().toXDR()),
+  ).rejects.toMatchObject({
+    stage: "simulation",
+    contractCode: 16,
+    outcomeUnknown: false,
+  });
+});
 it("prepares before signing and waits through NOT_FOUND for confirmed return value", async () => {
   const tx = transaction();
   const prepared = TransactionBuilder.cloneFrom(tx, { fee: "1234" }).build();
@@ -156,7 +173,36 @@ it("preserves the locally computed hash when the submission response is lost", a
       config,
       server as unknown as rpc.Server,
     ).executeContractCall(tx.toXDR(), async (encoded) => encoded),
-  ).rejects.toThrow(`Submission outcome unknown for ${expectedHash}`);
+  ).rejects.toMatchObject({
+    name: "LiquiVaultTransactionError",
+    stage: "submission",
+    txHash: expectedHash,
+    outcomeUnknown: true,
+  });
+});
+
+it("preserves the accepted hash when confirmation is interrupted", async () => {
+  const tx = transaction();
+  const cause = new Error("connection reset");
+  const server = {
+    prepareTransaction: vi.fn().mockResolvedValue(tx),
+    sendTransaction: vi
+      .fn()
+      .mockResolvedValue({ status: "PENDING", hash: "accepted-hash" }),
+    getTransaction: vi.fn().mockRejectedValue(cause),
+  };
+  await expect(
+    new StellarRpcHelper(
+      config,
+      server as unknown as rpc.Server,
+    ).executeContractCall(tx.toXDR(), async (encoded) => encoded),
+  ).rejects.toMatchObject({
+    stage: "confirmation",
+    txHash: "accepted-hash",
+    outcomeUnknown: true,
+    cause,
+  });
+  expect(server.sendTransaction).toHaveBeenCalledTimes(1);
 });
 
 it.each(["ERROR", "TRY_AGAIN_LATER"])(

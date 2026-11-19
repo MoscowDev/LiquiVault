@@ -12,6 +12,7 @@ import {
   TransactionResult,
 } from "../types";
 import { LiquiVaultTransactionBuilder } from "../builders/transactionBuilder";
+import { LiquiVaultTransactionError } from "./transactionError";
 
 /** Injectable official RPC server, so tests exercise the same XDR path as production. */
 export type RpcTransportHandler = rpc.Server;
@@ -77,6 +78,28 @@ export class StellarRpcHelper {
         allowHttp: config.network.network === "standalone",
       });
   }
+  private async simulate(tx: ReturnType<typeof TransactionBuilder.fromXDR>) {
+    const sim = await this.server
+      .simulateTransaction(tx)
+      .catch((cause: unknown) => {
+        throw new LiquiVaultTransactionError(
+          "simulation",
+          `Simulation failed: ${String(cause)}`,
+          { cause },
+        );
+      });
+    if (rpc.Api.isSimulationError(sim)) {
+      const match = sim.error.match(/Error\(Contract, #(\d+)\)/);
+      throw new LiquiVaultTransactionError(
+        "simulation",
+        `Simulation failed: ${sim.error}`,
+        {
+          contractCode: match ? Number(match[1]) : undefined,
+        },
+      );
+    }
+    return sim;
+  }
   /** Inspect fees and restoration without signing or submitting. Plans expire with ledger/sequence changes. */
   public async planContractCall(
     unsignedTxXdr: string,
@@ -91,9 +114,7 @@ export class StellarRpcHelper {
       tx.operations[0].type !== "invokeHostFunction"
     )
       throw new Error("Restoration planning requires one contract invocation");
-    const sim = await this.server.simulateTransaction(tx);
-    if (rpc.Api.isSimulationError(sim))
-      throw new Error(`Simulation failed: ${sim.error}`);
+    const sim = await this.simulate(tx);
     const base = {
       networkPassphrase: this.config.network.networkPassphrase,
       rpcUrl: this.config.network.rpcUrl,
@@ -135,12 +156,13 @@ export class StellarRpcHelper {
   public async simulateTransaction<T = unknown>(
     txXdr: string,
   ): Promise<SimulationResult<T>> {
-    const sim = await this.server.simulateTransaction(
+    const sim = await this.simulate(
       TransactionBuilder.fromXDR(txXdr, this.config.network.networkPassphrase),
     );
     if (!rpc.Api.isSimulationSuccess(sim))
-      throw new Error(
-        `Simulation failed: ${"error" in sim ? sim.error : "restoration required"}`,
+      throw new LiquiVaultTransactionError(
+        "simulation",
+        "Simulation failed: restoration required",
       );
     return {
       success: true,
@@ -174,35 +196,63 @@ export class StellarRpcHelper {
       unsignedTxXdr,
       this.config.network.networkPassphrase,
     );
-    const prepared = await this.server.prepareTransaction(tx);
-    const signed = TransactionBuilder.fromXDR(
-      await signTransaction(prepared.toXDR()),
-      this.config.network.networkPassphrase,
-    );
+    const prepared = await this.server
+      .prepareTransaction(tx)
+      .catch((cause: unknown) => {
+        throw new LiquiVaultTransactionError(
+          "preparation",
+          `Preparation failed: ${String(cause)}`,
+          { cause },
+        );
+      });
+    let signed: ReturnType<typeof TransactionBuilder.fromXDR>;
+    try {
+      signed = TransactionBuilder.fromXDR(
+        await signTransaction(prepared.toXDR()),
+        this.config.network.networkPassphrase,
+      );
+    } catch (cause) {
+      throw new LiquiVaultTransactionError(
+        "signing",
+        cause instanceof Error ? cause.message : String(cause),
+        { cause },
+      );
+    }
     if (
       !(signed instanceof Transaction) ||
       !signed.hash().every((byte, i) => byte === prepared.hash()[i])
     )
-      throw new Error("Wallet changed the transaction body");
+      throw new LiquiVaultTransactionError(
+        "signing",
+        "Wallet changed the transaction body",
+      );
     const localHash = Array.from(signed.hash(), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("");
     const submitted = await this.server
       .sendTransaction(signed)
       .catch((error: unknown) => {
-        throw new Error(
+        throw new LiquiVaultTransactionError(
+          "submission",
           `Submission outcome unknown for ${localHash}: ${String(error)}. Check this hash before retrying.`,
+          { cause: error, txHash: localHash, outcomeUnknown: true },
         );
       });
     if (submitted.status !== "PENDING" && submitted.status !== "DUPLICATE") {
-      throw new Error(`Submission ${submitted.status}: ${submitted.hash}`);
+      throw new LiquiVaultTransactionError(
+        "submission",
+        `Submission ${submitted.status}: ${submitted.hash}`,
+        { txHash: submitted.hash },
+      );
     }
     for (let attempt = 0; attempt < 60; attempt++) {
       const result = await this.server
         .getTransaction(submitted.hash)
         .catch((error: unknown) => {
-          throw new Error(
+          throw new LiquiVaultTransactionError(
+            "confirmation",
             `Confirmation unavailable for ${submitted.hash}: ${String(error)}. Check this hash before retrying.`,
+            { cause: error, txHash: submitted.hash, outcomeUnknown: true },
           );
         });
       if (result.status === rpc.Api.GetTransactionStatus.SUCCESS) {
@@ -217,11 +267,17 @@ export class StellarRpcHelper {
         };
       }
       if (result.status === rpc.Api.GetTransactionStatus.FAILED)
-        throw new Error(`Transaction failed: ${submitted.hash}`);
+        throw new LiquiVaultTransactionError(
+          "confirmation",
+          `Transaction failed: ${submitted.hash}`,
+          { txHash: submitted.hash },
+        );
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
-    throw new Error(
+    throw new LiquiVaultTransactionError(
+      "confirmation",
       `Confirmation timed out; transaction may still confirm. Check hash ${submitted.hash} before retrying.`,
+      { txHash: submitted.hash, outcomeUnknown: true },
     );
   }
 }
