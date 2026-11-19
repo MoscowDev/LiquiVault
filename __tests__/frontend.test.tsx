@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -165,11 +166,44 @@ describe("real wallet state", () => {
     fireEvent.click(screen.getByText("Deposit"));
     await waitFor(() => expect(requested).toBe(true));
     fireEvent.click(screen.getByText("Disconnect"));
-    release();
-    await waitFor(() => expect(fake.confirmed).toBe(true));
+    fake.address = "GSECOND";
+    fake.balance = async () => 420000000n;
+    fireEvent.click(screen.getByText("Connect"));
+    expect(screen.getByText("Disconnected")).toBeDefined();
+    await act(async () => release());
+    expect(fake.confirmed).toBe(true);
+    fireEvent.click(screen.getByText("Connect"));
+    await screen.findByText("Balance: 42");
     expect(screen.queryByText("real-confirmed-hash")).toBeNull();
     expect(screen.queryByText(/Confirmed in ledger/)).toBeNull();
-    expect(screen.getByText("Disconnected")).toBeDefined();
+    expect(screen.getByText("Connected")).toBeDefined();
+    expect(screen.getByText("Balance: 42")).toBeDefined();
+  });
+  it("keeps the newer balance when a refresh completes out of order", async () => {
+    fake.installed = true;
+    let release!: (value: bigint) => void;
+    const balance = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<bigint>((resolve) => {
+            release = resolve;
+          }),
+      )
+      .mockResolvedValue(420000000n);
+    fake.balance = balance;
+    render(
+      <WalletProvider>
+        <Probe />
+      </WalletProvider>,
+    );
+    fireEvent.click(screen.getByText("Connect"));
+    await waitFor(() => expect(balance).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByText("Deposit"));
+    await screen.findByText("Balance: 42");
+    await act(async () => release(990000000n));
+    expect(screen.getByText("Balance: 42")).toBeDefined();
+    expect(screen.queryByText("Balance: 99")).toBeNull();
   });
   it("starts disconnected without fabricated invoices and refuses a missing extension", async () => {
     render(
