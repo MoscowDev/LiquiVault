@@ -56,7 +56,9 @@ try {
   }
   assert.ok(ready, 'Local network did not become ready');
   await run(process.execPath, ['scripts/deploy-testnet.mjs', 'seed', '--local'], join(workspace, 'fixture'));
-  await run(process.execPath, [join(sdkRoot, 'examples', 'archival-recovery.mjs'), workspace], sdkRoot);
+  const recoveryArgs = [join(sdkRoot, 'examples', 'archival-recovery.mjs'), workspace, 'seed'];
+  if (process.argv.includes('--separate')) recoveryArgs.push('--separate');
+  await run(process.execPath, recoveryArgs, sdkRoot);
   console.log(`Confirmed instrumented recovery receipt: ${join(workspace, 'recovery-state.json')}`);
 } finally {
   if (started) await run('docker', ['stop', container]);

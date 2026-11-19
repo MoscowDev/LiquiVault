@@ -13,7 +13,8 @@ const workspace = join(root, '.stellar', 'archival', runId);
 assert.ok(!existsSync(workspace), 'Use a fresh fixture run ID; existing evidence is never overwritten');
 const settings = spawnSync('docker', ['run', '--rm', '--entrypoint', '/bin/cat', image,
   '/opt/stellar-default/local/core/etc/config-settings/p27/testnet.json'], { encoding: 'utf8', windowsHide: true, timeout: 120000 });
-assert.equal(settings.status, 0, 'Cannot read compatible settings from the selected Quickstart image');
+assert.equal(settings.status, 0,
+  `Cannot read compatible settings from the selected Quickstart image: ${settings.error?.message ?? settings.stderr?.trim() ?? 'unknown Docker error'}`);
 const configuration = JSON.parse(settings.stdout);
 const archival = configuration.updated_entry.find(entry => entry.state_archival)?.state_archival;
 assert.ok(archival);
