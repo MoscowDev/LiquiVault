@@ -5,6 +5,7 @@ import {
   Networks,
   nativeToScVal,
   rpc,
+  StrKey,
   TransactionBuilder,
   Transaction,
   xdr,
@@ -74,6 +75,74 @@ it("encodes maturity as u64 and amount as i128", () => {
   expect(args[6].type).toBe("scvString");
   expect(args[7].value).toBe(1);
 });
+it("encodes admin operation fields as contract addresses, bools, symbols and unsigned integers", () => {
+  const admin = signer.publicKey();
+  const build = (method: string, value: unknown) =>
+    argsFor(sdk.builder.buildOperation(contract, method, [admin, value]));
+  expect(build("set_paused", true).map((arg) => arg.type)).toEqual([
+    "scvAddress",
+    "scvBool",
+  ]);
+  expect(
+    build("transfer_admin", Keypair.random().publicKey()).map(
+      (arg) => arg.type,
+    ),
+  ).toEqual(["scvAddress", "scvAddress"]);
+  expect(build("set_junior_yield_bps", 3000)[1].type).toBe("scvU32");
+  expect(() => build("set_junior_yield_bps", -1)).toThrow(RangeError);
+  const rates = {
+    tierAAnnualBps: 600,
+    tierBAnnualBps: 1000,
+    tierCAnnualBps: 1500,
+    originationFeeBps: 50,
+    gracePeriodSeconds: 604800n,
+  };
+  const encoded = build("update_rate_config", rates)[1];
+  if (encoded.type !== "scvMap" || !encoded.value)
+    throw new Error("Expected rate map");
+  expect(encoded.value.map(({ key, val }) => [key.type, val.type])).toEqual([
+    ["scvSymbol", "scvU64"],
+    ...Array.from({ length: 4 }, () => ["scvSymbol", "scvU32"]),
+  ]);
+  expect(() =>
+    build("update_rate_config", { ...rates, tierAAnnualBps: 1.5 }),
+  ).toThrow(RangeError);
+});
+it.each(["source", "fee", "destination", "arguments"])(
+  "rejects a signer that changes the %s",
+  async (changed) => {
+    const tx = transaction();
+    const server = {
+      prepareTransaction: vi.fn().mockResolvedValue(tx),
+      sendTransaction: vi.fn(),
+    };
+    const source =
+      changed === "source" ? Keypair.random().publicKey() : tx.source;
+    const target =
+      changed === "destination"
+        ? StrKey.encodeContract(Buffer.alloc(32, 1))
+        : contract;
+    const modified = new TransactionBuilder(new Account(source, "42"), {
+      fee: changed === "fee" ? "200" : tx.fee,
+      networkPassphrase: Networks.TESTNET,
+      timebounds: tx.timeBounds,
+    })
+      .addOperation(
+        sdk.builder.buildOperation(target, "factor_invoice", [
+          signer.publicKey(),
+          changed === "arguments" ? 8n : 7n,
+        ]),
+      )
+      .build();
+    await expect(
+      new StellarRpcHelper(
+        config,
+        server as unknown as rpc.Server,
+      ).executeContractCall(tx.toXDR(), async () => modified.toXDR()),
+    ).rejects.toThrow("Wallet changed the transaction body");
+    expect(server.sendTransaction).not.toHaveBeenCalled();
+  },
+);
 it("decodes contract field names, numeric enums, timestamps and IDs", () => {
   expect(
     decodeContractValue({

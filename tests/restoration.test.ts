@@ -6,6 +6,7 @@ import {
   Networks,
   rpc,
   SorobanDataBuilder,
+  Transaction,
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
@@ -90,12 +91,10 @@ it("exposes a manual preamble without preparing or spending", async () => {
 });
 it("reports simulation failure instead of returning a spendable plan", async () => {
   const server = {
-    simulateTransaction: vi
-      .fn()
-      .mockResolvedValue({
-        error: "archived footprint exceeds limits",
-        latestLedger: 1,
-      }),
+    simulateTransaction: vi.fn().mockResolvedValue({
+      error: "archived footprint exceeds limits",
+      latestLedger: 1,
+    }),
   };
   await expect(
     new StellarRpcHelper(
@@ -112,12 +111,10 @@ it("preserves Protocol 23 restore-list indices in the prepared invocation", asyn
     ext: { v: 1, resourceExt: { archivedSorobanEntries: [0] } },
   });
   const server = {
-    simulateTransaction: vi
-      .fn()
-      .mockResolvedValue({
-        ...success(),
-        transactionData: new SorobanDataBuilder(automatic),
-      }),
+    simulateTransaction: vi.fn().mockResolvedValue({
+      ...success(),
+      transactionData: new SorobanDataBuilder(automatic),
+    }),
   };
   const plan = await new StellarRpcHelper(
     config,
@@ -132,4 +129,60 @@ it("preserves Protocol 23 restore-list indices in the prepared invocation", asyn
   if (tx.type !== "envelopeTypeTx" || tx.v1.tx.ext.type !== "sorobanData")
     throw new Error("Missing Soroban resources");
   expect(tx.v1.tx.ext.sorobanData.ext.type).toBe("resourceExt");
+});
+
+it("prepares a distinct restore, honors rejection, and confirms only the authorized envelope", async () => {
+  const call = invocation();
+  const footprint = new SorobanDataBuilder()
+    .setReadWrite([new Contract(contract).getFootprint()])
+    .setResourceFee("4000");
+  const server = {
+    getAccount: vi.fn().mockResolvedValue(new Account(call.source, "14")),
+    simulateTransaction: vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...success(),
+        restorePreamble: { minResourceFee: "4000", transactionData: footprint },
+      })
+      .mockResolvedValue({
+        ...success(),
+        minResourceFee: "4000",
+        transactionData: footprint,
+      }),
+    sendTransaction: vi
+      .fn()
+      .mockResolvedValue({ status: "PENDING", hash: "restored" }),
+    getTransaction: vi
+      .fn()
+      .mockResolvedValueOnce({ status: "FAILED" })
+      .mockResolvedValue({
+        status: "SUCCESS",
+        ledger: 125,
+        resultXdr: { feeCharged: 4100n },
+      }),
+  };
+  const helper = new StellarRpcHelper(config, server as unknown as rpc.Server);
+  const prepared = await helper.prepareFootprintRestoration(call.toXDR());
+  const tx = TransactionBuilder.fromXDR(prepared.preparedXdr, Networks.TESTNET);
+  if (!(tx instanceof Transaction))
+    throw new Error("Expected restore transaction");
+  expect(tx.operations.map(({ type }) => type)).toEqual(["restoreFootprint"]);
+  expect(tx.sequence).toBe("15");
+  expect(prepared.totalFeeStroops).toBe("4100");
+  await expect(
+    helper.executeFootprintRestoration(prepared, async () => {
+      throw new Error("Wallet rejected");
+    }),
+  ).rejects.toMatchObject({ stage: "signing" });
+  expect(server.sendTransaction).not.toHaveBeenCalled();
+  const authorize = async (encoded: string) => encoded;
+  await expect(
+    helper.executeFootprintRestoration(prepared, authorize),
+  ).rejects.toMatchObject({ stage: "confirmation", txHash: "restored" });
+  await expect(
+    helper.executeFootprintRestoration(prepared, authorize),
+  ).resolves.toMatchObject({ status: "SUCCESS", ledger: 125 });
+  expect(server.sendTransaction).toHaveBeenLastCalledWith(
+    expect.objectContaining({ sequence: "15" }),
+  );
 });

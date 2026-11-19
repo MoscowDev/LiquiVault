@@ -30,6 +30,10 @@ Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and 
 
 RPC wallet operations expose `LiquiVaultTransactionError` with a `stage` and an optional transaction hash or simulation contract code. When `outcomeUnknown` is true, look up the reported hash before retrying. An interrupted submission or confirmation can still settle on-chain.
 
+## Separate footprint restoration
+
+Use `rpc.prepareFootprintRestoration(unsignedInvocationXdr)` to simulate an unsigned same-account restore and show its total fee and restoration keys. With explicit wallet approval, call `rpc.executeFootprintRestoration(plan, signTransaction)`. After confirmation, rebuild the original invocation with a fresh sequence and request a separate signature for it. If confirmation is interrupted, look up the restore hash before attempting another write.
+
 ## Read and preview
 
 ```ts

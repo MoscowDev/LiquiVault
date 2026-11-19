@@ -1,10 +1,14 @@
 import {
   Account,
+  BASE_FEE,
   Keypair,
+  Operation,
   rpc,
   scValToNative,
+  SorobanDataBuilder,
   Transaction,
   TransactionBuilder,
+  xdr,
 } from "@stellar/stellar-sdk";
 import {
   LiquiVaultConfig,
@@ -28,6 +32,14 @@ export interface PreparationPlan {
   minResourceFeeStroops: string;
   restorationKeys: string[];
   preparedXdr: string | null;
+}
+
+export interface FootprintRestoration {
+  networkPassphrase: string;
+  rpcUrl: string;
+  restorationKeys: string[];
+  preparedXdr: string;
+  totalFeeStroops: string;
 }
 
 const TIMESTAMP_KEYS = new Set([
@@ -159,7 +171,7 @@ export class StellarRpcHelper {
     const sim = await this.simulate(
       TransactionBuilder.fromXDR(txXdr, this.config.network.networkPassphrase),
     );
-    if (!rpc.Api.isSimulationSuccess(sim))
+    if (!rpc.Api.isSimulationSuccess(sim) || rpc.Api.isSimulationRestore(sim))
       throw new LiquiVaultTransactionError(
         "simulation",
         "Simulation failed: restoration required",
@@ -171,6 +183,76 @@ export class StellarRpcHelper {
       ),
       minResourceFeeStroops: sim.minResourceFee,
     };
+  }
+  /** Prepare a separate, same-source restore. The caller explicitly approves its exact XDR. */
+  public async prepareFootprintRestoration(
+    unsignedInvocationXdr: string,
+  ): Promise<FootprintRestoration> {
+    const plan = await this.planContractCall(unsignedInvocationXdr);
+    if (plan.restorationKeys.length === 0)
+      throw new LiquiVaultTransactionError(
+        "preparation",
+        "No archived footprint to restore",
+      );
+
+    const source = await this.server.getAccount(plan.source);
+    const footprint = new SorobanDataBuilder().setReadWrite(
+      plan.restorationKeys.map((key) => xdr.LedgerKey.fromXDR(key, "base64")),
+    );
+    const restore = new TransactionBuilder(source, {
+      fee: BASE_FEE,
+      networkPassphrase: plan.networkPassphrase,
+    })
+      .addOperation(Operation.restoreFootprint())
+      .setSorobanData(footprint.build())
+      .setTimeout(60)
+      .build();
+    const sim = await this.simulate(restore);
+    if (!rpc.Api.isSimulationSuccess(sim) || rpc.Api.isSimulationRestore(sim))
+      throw new LiquiVaultTransactionError(
+        "preparation",
+        "Could not prepare the restore operation",
+      );
+    const prepared = rpc.assembleTransaction(restore, sim).build();
+    return {
+      networkPassphrase: plan.networkPassphrase,
+      rpcUrl: plan.rpcUrl,
+      restorationKeys: sim.transactionData
+        .getReadWrite()
+        .map((key) => key.toXDR("base64")),
+      preparedXdr: prepared.toXDR(),
+      totalFeeStroops: prepared.fee,
+    };
+  }
+
+  /** Confirm restoration before rebuilding the invocation with the current account sequence. */
+  public async executeFootprintRestoration(
+    restoration: FootprintRestoration,
+    signTransaction: (xdr: string) => Promise<string>,
+  ): Promise<TransactionResult<void>> {
+    const { networkPassphrase, rpcUrl } = this.config.network;
+    if (
+      restoration.networkPassphrase !== networkPassphrase ||
+      restoration.rpcUrl !== rpcUrl
+    )
+      throw new LiquiVaultTransactionError(
+        "preparation",
+        "Restoration network does not match",
+      );
+    const prepared = TransactionBuilder.fromXDR(
+      restoration.preparedXdr,
+      networkPassphrase,
+    );
+    if (
+      !(prepared instanceof Transaction) ||
+      prepared.operations.length !== 1 ||
+      prepared.operations[0].type !== "restoreFootprint"
+    )
+      throw new LiquiVaultTransactionError(
+        "preparation",
+        "Expected one prepared restore operation",
+      );
+    return this.signAndConfirm<void>(prepared, signTransaction);
   }
   public async simulateViewCall<T>(
     contractId: string,
@@ -205,6 +287,13 @@ export class StellarRpcHelper {
           { cause },
         );
       });
+    return this.signAndConfirm<T>(prepared, signTransaction);
+  }
+
+  private async signAndConfirm<T>(
+    prepared: Transaction,
+    signTransaction: (xdr: string) => Promise<string>,
+  ): Promise<TransactionResult<T>> {
     let signed: ReturnType<typeof TransactionBuilder.fromXDR>;
     try {
       signed = TransactionBuilder.fromXDR(

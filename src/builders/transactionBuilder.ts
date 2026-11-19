@@ -56,6 +56,16 @@ export function convertArgToScVal(arg: unknown): xdr.ScVal {
   return nativeToScVal(arg);
 }
 
+function unsignedInteger(
+  value: number,
+  maximum: number,
+  field: string,
+): number {
+  if (!Number.isSafeInteger(value) || value < 0 || value > maximum)
+    throw new RangeError(`${field} must be an unsigned integer within range`);
+  return value;
+}
+
 /**
  * Builds deterministic Stellar Soroban contract invocation transactions for LiquiVault operations.
  */
@@ -126,13 +136,21 @@ export class LiquiVaultTransactionBuilder {
       }
       if (method === "update_rate_config" && index === 1) {
         const cfg = arg as RateConfig;
+        if (
+          typeof cfg.gracePeriodSeconds !== "bigint" ||
+          cfg.gracePeriodSeconds < 0n ||
+          cfg.gracePeriodSeconds > 0xffffffffffffffffn
+        )
+          throw new RangeError(
+            "gracePeriodSeconds must be an unsigned 64-bit integer",
+          );
+        const u32 = (value: number, field: string) =>
+          xdr.ScVal.scvU32(unsignedInteger(value, 0xffffffff, field));
         const fields = {
-          tier_a_annual_bps: nativeToScVal(cfg.tierAAnnualBps, { type: "u32" }),
-          tier_b_annual_bps: nativeToScVal(cfg.tierBAnnualBps, { type: "u32" }),
-          tier_c_annual_bps: nativeToScVal(cfg.tierCAnnualBps, { type: "u32" }),
-          origination_fee_bps: nativeToScVal(cfg.originationFeeBps, {
-            type: "u32",
-          }),
+          tier_a_annual_bps: u32(cfg.tierAAnnualBps, "tierAAnnualBps"),
+          tier_b_annual_bps: u32(cfg.tierBAnnualBps, "tierBAnnualBps"),
+          tier_c_annual_bps: u32(cfg.tierCAnnualBps, "tierCAnnualBps"),
+          origination_fee_bps: u32(cfg.originationFeeBps, "originationFeeBps"),
           grace_period_seconds: nativeToScVal(cfg.gracePeriodSeconds, {
             type: "u64",
           }),
@@ -146,6 +164,10 @@ export class LiquiVaultTransactionBuilder {
             ),
         );
       }
+      if (method === "set_junior_yield_bps" && index === 1)
+        return xdr.ScVal.scvU32(
+          unsignedInteger(arg as number, 0xffffffff, "bps"),
+        );
       // invoice_number is a String even when it happens to look like a digest/address.
       if (method === "mint_invoice" && index === 6)
         return xdr.ScVal.scvString(arg as string);

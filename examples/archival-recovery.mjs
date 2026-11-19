@@ -34,9 +34,9 @@ const receiptPath = join(workspace, "recovery-state.json");
 const state = existsSync(receiptPath)
   ? JSON.parse(readFileSync(receiptPath, "utf8"))
   : {};
-if (state.hash)
+if (state.hash || state.restoreHash)
   throw new Error(
-    `A recovery submission already has hash ${state.hash}; inspect its recorded status before another run`,
+    `A recovery submission already has hash ${state.hash ?? state.restoreHash}; inspect its recorded status before another run`,
   );
 const networkPassphrase = "Standalone Network ; February 2017";
 const sdk = new LiquiVaultSDK({
@@ -125,7 +125,7 @@ state.expiredEntryTtls = expired.entries.map(
 );
 state.archivedBefore = true;
 save();
-const unsigned = await sdk.builder.buildWithdrawTx(
+let unsigned = await sdk.builder.buildWithdrawTx(
   provider,
   BigInt(state.before.shares),
 );
@@ -154,36 +154,65 @@ assert.ok(
 );
 state.rejectedSigningPreservedArchive = true;
 save();
-const result = await sdk.rpc.executeContractCall(unsigned, async (prepared) => {
-  const signed = spawnSync(
-    process.env.STELLAR ?? "stellar",
-    [
-      "--config-dir",
-      join(dirname(recordPath), "config"),
-      "tx",
-      "sign",
-      "--sign-with-key",
-      "lp",
-      "--network",
-      "liquivault-local",
-    ],
-    {
-      input: prepared + "\n",
-      encoding: "utf8",
-      windowsHide: true,
-      timeout: 30000,
-    },
+function signForReceipt(hashField) {
+  return async (prepared) => {
+    const signed = spawnSync(
+      process.env.STELLAR ?? "stellar",
+      [
+        "--config-dir",
+        join(dirname(recordPath), "config"),
+        "tx",
+        "sign",
+        "--sign-with-key",
+        "lp",
+        "--network",
+        "liquivault-local",
+      ],
+      {
+        input: prepared + "\n",
+        encoding: "utf8",
+        windowsHide: true,
+        timeout: 30000,
+      },
+    );
+    assert.equal(signed.status, 0, "Isolated CLI signing failed");
+    const encoded = signed.stdout.trim();
+    const tx = TransactionBuilder.fromXDR(encoded, networkPassphrase);
+    state[hashField] = Array.from(tx.hash(), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    state.status = "submission-outcome-unverified";
+    save(); // Persist before submission; never silently replay an uncertain write.
+    return encoded;
+  };
+}
+if (process.argv.includes("--separate")) {
+  const restore = await sdk.rpc.prepareFootprintRestoration(unsigned);
+  const confirmation = await sdk.rpc.executeFootprintRestoration(
+    restore,
+    signForReceipt("restoreHash"),
   );
-  assert.equal(signed.status, 0, "Isolated CLI signing failed");
-  const encoded = signed.stdout.trim();
-  const tx = TransactionBuilder.fromXDR(encoded, networkPassphrase);
-  state.hash = Array.from(tx.hash(), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-  state.status = "submission-outcome-unverified";
-  save(); // Persist before submission; never silently replay an uncertain write.
-  return encoded;
-});
+  assert.equal(confirmation.txHash, state.restoreHash);
+  const live = await sdk.rpc.server.getLedgerEntries(...keys);
+  assert.equal(live.entries.length, keys.length);
+  assert.ok(
+    live.entries.every(
+      (entry) => entry.liveUntilLedgerSeq >= confirmation.ledger,
+    ),
+  );
+  state.restoreLedger = confirmation.ledger;
+  save();
+  unsigned = await sdk.builder.buildWithdrawTx(
+    provider,
+    BigInt(state.before.shares),
+  );
+  assert.equal((await sdk.rpc.planContractCall(unsigned)).mode, "normal");
+}
+const result = await sdk.rpc.executeContractCall(
+  unsigned,
+  signForReceipt("hash"),
+);
+if (state.restoreLedger) assert.ok(result.ledger > state.restoreLedger);
 assert.equal(result.status, "SUCCESS");
 assert.ok(result.returnValue > 0n);
 const restored = await sdk.rpc.server.getLedgerEntries(...keys);
