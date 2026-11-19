@@ -15,20 +15,17 @@ After installing dependencies, run `npx playwright install chromium` then `npm r
 
 `npm run build` produces the static `out/` directory. Host the exported HTML/assets, including direct routes; `next start` is not a static-export server. Never configure private keys in public build variables.
 
-Node.js 22.13+ and npm are required. The SDK must be cloned alongside this repository:
+Use Node.js 22.13+, npm, and Git.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-sdk.git
 git clone https://github.com/MoscowDev/liquivault-frontend.git
-cd liquivault-sdk
-npm ci
-cd ../liquivault-frontend
+cd liquivault-frontend
 npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-PowerShell: use `Copy-Item .env.example .env.local`. Open http://localhost:3000. The `file:../liquivault-sdk` dependency is intentional: no published npm package is assumed. CI checks out/builds that sibling before frontend installation.
+On PowerShell, use `Copy-Item .env.example .env.local`. Open http://localhost:3000. npm fetches and builds the pinned public SDK revision during installation.
 
 Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Defaults must match the [current deployment record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json). Do not use older immutable deployments to claim the current contract protections. Install/unlock Freighter, select the configured testnet and use a funded account with test tokens for writes.
 

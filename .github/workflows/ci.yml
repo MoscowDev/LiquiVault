@@ -16,14 +16,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/checkout@v4
-        with:
-          repository: MoscowDev/liquivault-sdk
-          path: sdk-source
-      - name: Prepare sibling SDK
-        run: |
-          mv sdk-source ../liquivault-sdk
-          npm ci --prefix ../liquivault-sdk
       - name: Check documentation
         run: node scripts/check-docs.mjs
       - name: Install dependencies
