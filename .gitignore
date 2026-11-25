@@ -12,3 +12,7 @@ tsconfig.tsbuildinfo
 out/
 playwright-report/
 test-results/
+
+# Local tool files: Next.js regenerates AGENTS.md; .openai/ holds local hosting config
+AGENTS.md
+.openai/
