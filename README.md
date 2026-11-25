@@ -36,6 +36,7 @@ Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Def
 - Uses escrow's quote preview, including origination fees and current configuration.
 - Mints invoices as `Issued`; independent configured verifier/admin approval is required before factoring.
 - Prepares and signs transactions through the SDK, waits for confirmation and refreshes reads. Rejections do not generate fake balances or hashes.
+- Shows the failing stage and contract error code from SDK typed errors. If submission or confirmation is interrupted, it shows the submitted hash with a Stellar Expert lookup link and asks you to check it before retrying; an unknown outcome is never shown as success.
 - Refreshes snapshots every 30 seconds. Activity shows confirmed writes in this session only.
 
 APY/default-rate history and a historical indexer are unavailable. Treasury token balance is not a historical fee total. No SEP-10/KYB, SEP-24, automatic invoice verification or fabricated demonstration mode is implemented. Registry ownership does not establish legal assignment.

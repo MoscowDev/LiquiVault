@@ -20,11 +20,12 @@ import {
   checkJuniorWithdrawal,
   splitTrancheYield,
 } from "@/lib/sdk";
-import { RiskTier } from "@liquivault/sdk";
+import { LiquiVaultTransactionError, RiskTier } from "@liquivault/sdk";
 import { formatUSDC, generateInvoiceMetadataHash } from "@/lib/utils";
 const fake = vi.hoisted(() => ({
   installed: false,
   fail: false,
+  failWith: null as unknown,
   confirmed: false,
   address: "GREAL",
   passphrase: "Test SDF Network ; September 2015",
@@ -57,6 +58,7 @@ vi.mock("@liquivault/sdk", async (importOriginal) => {
         deposit: async () => {
           if (fake.write) await fake.write();
           if (fake.fail) throw new Error("Wallet rejected");
+          if (fake.failWith) throw fake.failWith;
           fake.confirmed = true;
           return {
             txHash: "real-confirmed-hash",
@@ -92,7 +94,11 @@ function Probe() {
       <span>Invoices: {wallet.invoices.length}</span>
       <span>Balance: {wallet.usdcBalance}</span>
       <span>{wallet.lastNotification}</span>
-      <span>{wallet.transactions.map((t) => t.txHash).join(",")}</span>
+      <span data-testid="tone">{wallet.notificationTone}</span>
+      <span data-testid="lookup">{wallet.notificationLookupUrl ?? ""}</span>
+      <span data-testid="activity">
+        {wallet.transactions.map((t) => t.txHash).join(",")}
+      </span>
       <button onClick={wallet.connectWallet}>Connect</button>
       <button onClick={wallet.disconnectWallet}>Disconnect</button>
       <button onClick={() => void wallet.depositLiquidity(1).catch(() => {})}>
@@ -105,6 +111,7 @@ afterEach(() => {
   cleanup();
   fake.installed = false;
   fake.fail = false;
+  fake.failWith = null;
   fake.confirmed = false;
   fake.address = "GREAL";
   fake.passphrase = "Test SDF Network ; September 2015";
@@ -112,6 +119,53 @@ afterEach(() => {
   fake.write = null;
 });
 describe("real wallet state", () => {
+  it("explains a typed contract error without recording activity", async () => {
+    fake.installed = true;
+    fake.failWith = new LiquiVaultTransactionError(
+      "simulation",
+      "Simulation failed: HostError: Error(Contract, #16)",
+      { contractCode: 16 },
+    );
+    render(
+      <WalletProvider>
+        <Probe />
+      </WalletProvider>,
+    );
+    fireEvent.click(screen.getByText("Connect"));
+    await screen.findByText("Connected");
+    fireEvent.click(screen.getByText("Deposit"));
+    await screen.findByText(
+      /Transaction failed during simulation \(contract error #16\)/,
+    );
+    expect(screen.getByTestId("tone").textContent).toBe("error");
+    expect(screen.getByTestId("lookup").textContent).toBe("");
+    expect(screen.getByTestId("activity").textContent).toBe("");
+  });
+  it("shows the submitted hash for an unknown outcome and never reports success", async () => {
+    fake.installed = true;
+    fake.failWith = new LiquiVaultTransactionError(
+      "confirmation",
+      "Confirmation timed out",
+      { txHash: "abc123", outcomeUnknown: true },
+    );
+    render(
+      <WalletProvider>
+        <Probe />
+      </WalletProvider>,
+    );
+    fireEvent.click(screen.getByText("Connect"));
+    await screen.findByText("Connected");
+    fireEvent.click(screen.getByText("Deposit"));
+    await screen.findByText(
+      /Outcome unknown after confirmation: transaction abc123 may still confirm/,
+    );
+    expect(screen.getByTestId("tone").textContent).toBe("unknown");
+    expect(screen.getByTestId("lookup").textContent).toBe(
+      "https://stellar.expert/explorer/testnet/tx/abc123",
+    );
+    expect(screen.getByTestId("activity").textContent).toBe("");
+    expect(screen.queryByText(/Confirmed in ledger/)).toBeNull();
+  });
   it("refuses the wrong network", async () => {
     fake.installed = true;
     fake.passphrase = "Public Global Stellar Network ; September 2015";

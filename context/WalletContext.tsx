@@ -23,6 +23,10 @@ import {
   type UIPoolMetrics,
   type UIProtocolTransaction,
 } from "@/lib/sdk";
+import {
+  describeTransactionFailure,
+  type NotificationTone,
+} from "@/lib/transactionFeedback";
 
 export interface MintInvoiceInput {
   invoiceRef: string;
@@ -63,6 +67,8 @@ export interface WalletContextType {
   dataStatus: string;
   isSigning: boolean;
   lastNotification: string | null;
+  notificationTone: NotificationTone;
+  notificationLookupUrl: string | null;
   connectWallet: () => Promise<void>;
   disconnectWallet: () => void;
   mintInvoice: (input: MintInvoiceInput) => Promise<UIInvoice>;
@@ -109,7 +115,16 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     useState<UIPoolMetrics>(INITIAL_POOL_METRICS);
   const [quotes, setQuotes] = useState<Record<number, DiscountQuote>>({});
   const [isSigning, setIsSigning] = useState(false);
-  const [lastNotification, setLastNotification] = useState<string | null>(null);
+  const [notification, setNotification] = useState<{
+    message: string | null;
+    tone: NotificationTone;
+    lookupUrl: string | null;
+  }>({ message: null, tone: "success", lookupUrl: null });
+  const setLastNotification = (
+    message: string | null,
+    tone: NotificationTone = "success",
+    lookupUrl: string | null = null,
+  ) => setNotification({ message, tone, lookupUrl });
   const [dataStatus, setDataStatus] = useState("Loading contract state...");
   const session = useRef(0);
   const refreshGeneration = useRef(0);
@@ -303,7 +318,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setPublicKey(connection.publicKey);
       setLastNotification("Freighter connected");
     } catch (e) {
-      if (currentSession === session.current) setLastNotification(String(e));
+      if (currentSession === session.current)
+        setLastNotification(String(e), "error");
     } finally {
       busy.current = false;
       if (currentSession === session.current) setIsSigning(false);
@@ -382,7 +398,14 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       }
       return result;
     } catch (e) {
-      if (currentSession === session.current) setLastNotification(String(e));
+      if (currentSession === session.current) {
+        const feedback = describeTransactionFailure(e, STELLAR_CONFIG.network);
+        setLastNotification(
+          feedback.message,
+          feedback.tone,
+          feedback.lookupUrl,
+        );
+      }
       throw e;
     } finally {
       busy.current = false;
@@ -480,7 +503,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         quotes,
         dataStatus,
         isSigning,
-        lastNotification,
+        lastNotification: notification.message,
+        notificationTone: notification.tone,
+        notificationLookupUrl: notification.lookupUrl,
         connectWallet,
         disconnectWallet,
         mintInvoice,

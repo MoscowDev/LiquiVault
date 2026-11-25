@@ -259,10 +259,17 @@ for (const mode of [
             ? /Wallet account or network changed/
             : mode === "changed-network"
               ? /Freighter network does not match/
-              : /Submission outcome unknown/;
+              : /Outcome unknown after \w+: transaction \w+ may still confirm/;
       await expect(page.getByText(message).first()).toBeVisible();
       await expect(page.getByText(/Confirmed in ledger/)).toHaveCount(0);
       expect(submissions()).toBe(mode === "unknown" ? 1 : 0);
+      if (mode === "unknown")
+        await expect(
+          page.getByRole("link", { name: "Look up transaction" }),
+        ).toHaveAttribute(
+          "href",
+          /^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/\w+$/,
+        );
     }
   });
 }

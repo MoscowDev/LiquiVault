@@ -10,6 +10,7 @@ import {
   FileText,
   Landmark,
   CheckCircle2,
+  AlertTriangle,
   LogOut,
   Sparkles,
 } from "lucide-react";
@@ -28,6 +29,8 @@ export function Navbar() {
     disconnectWallet,
     isSigning,
     lastNotification,
+    notificationTone,
+    notificationLookupUrl,
     clearNotification,
     dataStatus,
   } = useWallet();
@@ -158,16 +161,40 @@ export function Navbar() {
 
       {/* Live On-Chain Transaction Toast Banner */}
       {lastNotification && (
-        <div className="bg-emerald-950/90 border-b border-emerald-500/30 px-4 py-2 text-xs text-emerald-200">
+        <div
+          role={notificationTone === "success" ? "status" : "alert"}
+          className={cn(
+            "border-b px-4 py-2 text-xs",
+            notificationTone === "success"
+              ? "bg-emerald-950/90 border-emerald-500/30 text-emerald-200"
+              : notificationTone === "unknown"
+                ? "bg-amber-950/90 border-amber-500/30 text-amber-200"
+                : "bg-red-950/90 border-red-500/30 text-red-200",
+          )}
+        >
           <div className="mx-auto flex max-w-7xl items-center justify-between">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+              {notificationTone === "success" ? (
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+              )}
               <span>{lastNotification}</span>
+              {notificationLookupUrl && (
+                <a
+                  href={notificationLookupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-medium"
+                >
+                  Look up transaction
+                </a>
+              )}
             </div>
             <button
               type="button"
               onClick={clearNotification}
-              className="text-emerald-400 hover:text-emerald-200 font-medium ml-4"
+              className="font-medium ml-4 opacity-80 hover:opacity-100"
             >
               Dismiss
             </button>
