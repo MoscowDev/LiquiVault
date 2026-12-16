@@ -64,3 +64,7 @@ For a fresh signed demonstration use `node scripts/deploy-testnet.mjs` with Node
 - [Contribution guide](CONTRIBUTING.md)
 
 No mainnet readiness, independent audit, legal collection infrastructure or Drips approval is claimed.
+
+### Document replay protection
+
+On a fresh registry, a merchant can mint a given 32-byte document hash once, even if the invoice number changes. Registry error 12 means the document was already submitted. Check existing invoices before retrying. A different wallet or modified file can still represent the same debt. Verifiers must check the underlying obligation. Older records have no index entry. Use a fresh deployment or backfill historical commitments before relying on this check.

@@ -15,4 +15,5 @@ pub enum RegistryError {
     ArithmeticOverflow = 9,
     SameParties = 10,
     ContractPaused = 11,
+    DuplicateDocument = 12,
 }

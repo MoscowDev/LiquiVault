@@ -61,4 +61,5 @@ pub enum DataKey {
     NextInvoiceId,
     Invoice(u64),
     MerchantInvoices(Address),
+    Document(Address, BytesN<32>),
 }

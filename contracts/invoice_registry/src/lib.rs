@@ -140,6 +140,12 @@ impl InvoiceRegistryContract {
             return Err(RegistryError::InvalidMaturityTimestamp);
         }
 
+        // Scope by authenticated merchant so a copied hash cannot block another issuer.
+        let document = DataKey::Document(merchant.clone(), metadata_hash.clone());
+        if env.storage().persistent().has(&document) {
+            return Err(RegistryError::DuplicateDocument);
+        }
+
         let invoice_id: u64 = env
             .storage()
             .instance()
@@ -164,6 +170,9 @@ impl InvoiceRegistryContract {
             risk_tier,
             status: InvoiceStatus::Issued,
         };
+
+        env.storage().persistent().set(&document, &invoice_id);
+        Self::extend_persistent_ttl(&env, &document);
 
         let inv_key = DataKey::Invoice(invoice_id);
         env.storage().persistent().set(&inv_key, &record);

@@ -195,3 +195,27 @@ fn test_registry_admin_transfer_and_upgrade_authorization() {
     assert!(client.try_set_paused(&admin, &true).is_err());
     client.set_paused(&merchant, &true);
 }
+
+#[test]
+fn repeated_document_is_scoped_to_issuer_and_preserves_ids() {
+    let (env, client, _, _, _, merchant, debtor, currency) = setup_env();
+    let issue = |issuer: &Address, byte: u8, number: &str| {
+        client.try_mint_invoice(
+            issuer,
+            &debtor,
+            &currency,
+            &100,
+            &1_800_000_000,
+            &BytesN::from_array(&env, &[byte; 32]),
+            &String::from_str(&env, number),
+            &RiskTier::TierB,
+        )
+    };
+    assert_eq!(issue(&merchant, 1, "A"), Ok(Ok(1)));
+    assert_eq!(
+        issue(&merchant, 1, "B"),
+        Err(Ok(crate::errors::RegistryError::DuplicateDocument))
+    );
+    assert_eq!(issue(&merchant, 2, "B"), Ok(Ok(2)));
+    assert_eq!(issue(&Address::generate(&env), 1, "C"), Ok(Ok(3)));
+}
