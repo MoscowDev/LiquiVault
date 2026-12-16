@@ -1,0 +1,427 @@
+[
+  {
+    "id": "LV1-0",
+    "day": 1,
+    "repository": "liquivault-contracts",
+    "acceptance": "Reject repeated merchant document hashes",
+    "dependencies": [],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV1-1",
+    "day": 2,
+    "repository": "liquivault-sdk",
+    "acceptance": "Map registry duplicate error",
+    "dependencies": [
+      "LV1-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV1-2",
+    "day": 2,
+    "repository": "liquivault-frontend",
+    "acceptance": "Explain duplicate submissions",
+    "dependencies": [
+      "LV1-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV1-3",
+    "day": 3,
+    "repository": "LiquiVault",
+    "acceptance": "Publish replay limits",
+    "dependencies": [
+      "LV1-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV2-0",
+    "day": 4,
+    "repository": "liquivault-contracts",
+    "acceptance": "Require debtor approval before financing",
+    "dependencies": [
+      "LV1-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV2-1",
+    "day": 5,
+    "repository": "liquivault-sdk",
+    "acceptance": "Build debtor approval transaction",
+    "dependencies": [
+      "LV1-1",
+      "LV2-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV2-2",
+    "day": 5,
+    "repository": "liquivault-frontend",
+    "acceptance": "Show pending debtor action",
+    "dependencies": [
+      "LV1-2",
+      "LV2-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV2-3",
+    "day": 6,
+    "repository": "LiquiVault",
+    "acceptance": "Document consent flow",
+    "dependencies": [
+      "LV1-3",
+      "LV2-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV3-0",
+    "day": 7,
+    "repository": "liquivault-contracts",
+    "acceptance": "Test unauthorized approval and revocation",
+    "dependencies": [
+      "LV2-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV3-1",
+    "day": 8,
+    "repository": "liquivault-sdk",
+    "acceptance": "Decode approval events",
+    "dependencies": [
+      "LV2-1",
+      "LV3-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV3-2",
+    "day": 8,
+    "repository": "liquivault-frontend",
+    "acceptance": "Add debtor review screen",
+    "dependencies": [
+      "LV2-2",
+      "LV3-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV3-3",
+    "day": 9,
+    "repository": "LiquiVault",
+    "acceptance": "Explain role setup",
+    "dependencies": [
+      "LV2-3",
+      "LV3-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV4-0",
+    "day": 10,
+    "repository": "liquivault-contracts",
+    "acceptance": "Enforce dispute state transitions",
+    "dependencies": [
+      "LV3-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV4-1",
+    "day": 11,
+    "repository": "liquivault-sdk",
+    "acceptance": "Expose dispute transactions",
+    "dependencies": [
+      "LV3-1",
+      "LV4-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV4-2",
+    "day": 11,
+    "repository": "liquivault-frontend",
+    "acceptance": "Show disputed status",
+    "dependencies": [
+      "LV3-2",
+      "LV4-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV4-3",
+    "day": 12,
+    "repository": "LiquiVault",
+    "acceptance": "Publish dispute rules",
+    "dependencies": [
+      "LV3-3",
+      "LV4-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV5-0",
+    "day": 13,
+    "repository": "liquivault-contracts",
+    "acceptance": "Test settlement during disputes",
+    "dependencies": [
+      "LV4-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV5-1",
+    "day": 14,
+    "repository": "liquivault-sdk",
+    "acceptance": "Read repayment history",
+    "dependencies": [
+      "LV4-1",
+      "LV5-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV5-2",
+    "day": 14,
+    "repository": "liquivault-frontend",
+    "acceptance": "Display repayment timeline",
+    "dependencies": [
+      "LV4-2",
+      "LV5-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV5-3",
+    "day": 15,
+    "repository": "LiquiVault",
+    "acceptance": "Document repayment examples",
+    "dependencies": [
+      "LV4-3",
+      "LV5-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV6-0",
+    "day": 16,
+    "repository": "liquivault-contracts",
+    "acceptance": "Check pool accounting invariants",
+    "dependencies": [
+      "LV5-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV6-1",
+    "day": 17,
+    "repository": "liquivault-sdk",
+    "acceptance": "Decode pool events",
+    "dependencies": [
+      "LV5-1",
+      "LV6-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV6-2",
+    "day": 17,
+    "repository": "liquivault-frontend",
+    "acceptance": "Show pool utilization",
+    "dependencies": [
+      "LV5-2",
+      "LV6-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV6-3",
+    "day": 18,
+    "repository": "LiquiVault",
+    "acceptance": "Explain pool metrics",
+    "dependencies": [
+      "LV5-3",
+      "LV6-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV7-0",
+    "day": 19,
+    "repository": "liquivault-contracts",
+    "acceptance": "Test archived invoice recovery",
+    "dependencies": [
+      "LV6-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV7-1",
+    "day": 20,
+    "repository": "liquivault-sdk",
+    "acceptance": "Test packed SDK consumer",
+    "dependencies": [
+      "LV6-1",
+      "LV7-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV7-2",
+    "day": 20,
+    "repository": "liquivault-frontend",
+    "acceptance": "Guide missing trustline setup",
+    "dependencies": [
+      "LV6-2",
+      "LV7-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV7-3",
+    "day": 21,
+    "repository": "LiquiVault",
+    "acceptance": "Verify clean checkout",
+    "dependencies": [
+      "LV6-3",
+      "LV7-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV8-0",
+    "day": 22,
+    "repository": "liquivault-contracts",
+    "acceptance": "Reproduce verifier lifecycle",
+    "dependencies": [
+      "LV7-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV8-1",
+    "day": 23,
+    "repository": "liquivault-sdk",
+    "acceptance": "Run standalone integration example",
+    "dependencies": [
+      "LV7-1",
+      "LV8-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV8-2",
+    "day": 23,
+    "repository": "liquivault-frontend",
+    "acceptance": "Test wallet failure recovery",
+    "dependencies": [
+      "LV7-2",
+      "LV8-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV8-3",
+    "day": 24,
+    "repository": "LiquiVault",
+    "acceptance": "Record consented independent session",
+    "dependencies": [
+      "LV7-3",
+      "LV8-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV9-0",
+    "day": 25,
+    "repository": "liquivault-contracts",
+    "acceptance": "Recheck deployment compatibility",
+    "dependencies": [
+      "LV8-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV9-1",
+    "day": 26,
+    "repository": "liquivault-sdk",
+    "acceptance": "Verify API compatibility",
+    "dependencies": [
+      "LV8-1",
+      "LV9-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV9-2",
+    "day": 26,
+    "repository": "liquivault-frontend",
+    "acceptance": "Show build revision",
+    "dependencies": [
+      "LV8-2",
+      "LV9-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV9-3",
+    "day": 27,
+    "repository": "LiquiVault",
+    "acceptance": "Triage tester feedback",
+    "dependencies": [
+      "LV8-3",
+      "LV9-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  },
+  {
+    "id": "LV10-0",
+    "day": 28,
+    "repository": "liquivault-contracts",
+    "acceptance": "Build release WASM",
+    "dependencies": [
+      "LV9-0"
+    ],
+    "test": "cargo test --workspace --locked"
+  },
+  {
+    "id": "LV10-1",
+    "day": 29,
+    "repository": "liquivault-sdk",
+    "acceptance": "Pack release candidate",
+    "dependencies": [
+      "LV9-1",
+      "LV10-0"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV10-2",
+    "day": 29,
+    "repository": "liquivault-frontend",
+    "acceptance": "Build tested release",
+    "dependencies": [
+      "LV9-2",
+      "LV10-1"
+    ],
+    "test": "npm test"
+  },
+  {
+    "id": "LV10-3",
+    "day": 30,
+    "repository": "LiquiVault",
+    "acceptance": "Summarize release evidence and gaps",
+    "dependencies": [
+      "LV9-3",
+      "LV10-2"
+    ],
+    "test": "node scripts/check-docs.mjs"
+  }
+]
