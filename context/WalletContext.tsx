@@ -399,7 +399,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       return result;
     } catch (e) {
       if (currentSession === session.current) {
-        const feedback = describeTransactionFailure(e, STELLAR_CONFIG.network);
+        const feedback = describeTransactionFailure(
+          e,
+          STELLAR_CONFIG.network,
+          type,
+        );
         setLastNotification(
           feedback.message,
           feedback.tone,

@@ -1,4 +1,5 @@
 import { LiquiVaultTransactionError } from "@liquivault/sdk";
+import type { UIProtocolTransaction } from "./sdk";
 
 export type NotificationTone = "success" | "error" | "unknown";
 
@@ -21,6 +22,7 @@ export function explorerTransactionUrl(hash: string, network: string) {
 export function describeTransactionFailure(
   error: unknown,
   network: string,
+  action?: UIProtocolTransaction["type"],
 ): TransactionFeedback {
   if (!(error instanceof LiquiVaultTransactionError))
     return { message: String(error), tone: "error", lookupUrl: null };
@@ -29,6 +31,17 @@ export function describeTransactionFailure(
       message: `Outcome unknown after ${error.stage}: transaction ${error.txHash} may still confirm. Look it up before retrying.`,
       tone: "unknown",
       lookupUrl: explorerTransactionUrl(error.txHash, network),
+    };
+  if (
+    action === "MINT_INVOICE" &&
+    error.stage === "simulation" &&
+    error.contractCode === 12
+  )
+    return {
+      message:
+        "This wallet already registered that document. Check your existing invoices before submitting another one.",
+      tone: "error",
+      lookupUrl: null,
     };
   const code =
     error.contractCode === undefined

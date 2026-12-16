@@ -326,3 +326,45 @@ it("hashes invoice metadata", async () => {
     /^[a-f0-9]{64}$/,
   );
 });
+
+import MerchantPage from "@/app/merchant/page";
+import { describeTransactionFailure } from "@/lib/transactionFeedback";
+
+it("hashes identical file bytes consistently and clears a stale digest on file failure", async () => {
+  render(
+    <WalletProvider>
+      <MerchantPage />
+    </WalletProvider>,
+  );
+  const picker = screen.getByLabelText("Invoice document");
+  const digest = screen.getByLabelText(/Document SHA-256/) as HTMLInputElement;
+  const file = {
+    size: 3,
+    arrayBuffer: async () => new Uint8Array([97, 98, 99]).buffer,
+  };
+  for (let i = 0; i < 2; i++) {
+    fireEvent.change(picker, { target: { files: [file] } });
+    await waitFor(() =>
+      expect(digest.value).toBe(
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      ),
+    );
+  }
+  fireEvent.change(picker, { target: { files: [{ size: 0 }] } });
+  expect(digest.value).toBe("");
+  expect(screen.getByRole("alert").textContent).toMatch(/non-empty/);
+});
+
+it("only identifies code 12 as a duplicate for invoice registration", () => {
+  const error = new LiquiVaultTransactionError(
+    "simulation",
+    "simulation failed",
+    { contractCode: 12 },
+  );
+  expect(
+    describeTransactionFailure(error, "testnet", "MINT_INVOICE").message,
+  ).toContain("already registered");
+  expect(
+    describeTransactionFailure(error, "testnet", "LP_DEPOSIT").message,
+  ).toContain("contract error #12");
+});

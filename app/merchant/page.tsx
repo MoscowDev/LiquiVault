@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   FilePlus2,
-  Hash,
   Zap,
   CheckCircle2,
   ShieldCheck,
@@ -72,16 +71,35 @@ export default function MerchantPage() {
     null,
   );
 
-  const handleGenerateHash = async () => {
-    const payload = `${invoiceRef}|${debtorName}|${debtorAddress}|${amountUsdc}|${daysUntilMaturity}|${riskTier}|${Date.now()}`;
-    const digest = await generateInvoiceMetadataHash(payload);
-    setMetadataHash(digest);
+  const [hashing, setHashing] = useState(false);
+  const [hashError, setHashError] = useState("");
+  const handleDocument = async (file: File) => {
+    setMetadataHash("");
+    setHashError("");
+    setHashing(true);
+    try {
+      if (!file.size) throw new Error("Choose a non-empty invoice document.");
+      if (file.size > 20 * 1024 * 1024)
+        throw new Error(
+          "For files over 20 MiB, paste the SHA-256 digest below.",
+        );
+      setMetadataHash(
+        await generateInvoiceMetadataHash(await file.arrayBuffer()),
+      );
+    } catch (error) {
+      setHashError(
+        error instanceof Error ? error.message : "Unable to read document.",
+      );
+    } finally {
+      setHashing(false);
+    }
   };
 
   const handleMintSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericAmount = parseFloat(amountUsdc) || 50000;
-    const days = parseInt(daysUntilMaturity, 10) || 45;
+    if (hashing || isSigning) return;
+    const numericAmount = Number(amountUsdc);
+    const days = Number(daysUntilMaturity);
     const maturityTimestamp = Math.floor(Date.now() / 1000) + days * 86400;
 
     await mintInvoice({
@@ -94,9 +112,8 @@ export default function MerchantPage() {
       metadataHash,
     });
 
-    // Advance reference number for convenience
-    const nextNum = Math.floor(8905 + Math.random() * 90);
-    setInvoiceRef(`INV-2025-${nextNum}`);
+    setInvoiceRef("");
+    setMetadataHash("");
   };
 
   const activeQuote = selectedInvoice ? quotes[selectedInvoice.id] : null;
@@ -253,38 +270,51 @@ export default function MerchantPage() {
                 htmlFor="metadata-hash"
                 className="text-xs font-medium text-slate-300"
               >
-                Document SHA-256 Metadata Hash (32-Byte Hex Commitment)
+                Document SHA-256 (64 hexadecimal characters)
               </label>
+              <p className="text-xs text-slate-400">
+                Choose an invoice to hash locally or paste its digest. The file
+                stays on your device.
+              </p>
+              <input
+                type="file"
+                aria-label="Invoice document"
+                disabled={hashing || isSigning}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void handleDocument(file);
+                }}
+              />
+              {hashError && <p role="alert">{hashError}</p>}
               <div className="flex gap-2">
                 <Input
                   id="metadata-hash"
+                  pattern="[0-9a-fA-F]{64}"
+                  disabled={hashing || isSigning}
                   value={metadataHash}
-                  onChange={(e) => setMetadataHash(e.target.value)}
+                  onChange={(e) => {
+                    setHashError("");
+                    setMetadataHash(e.target.value);
+                  }}
                   className="font-mono text-xs"
                   required
                 />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={handleGenerateHash}
-                  className="shrink-0 gap-1.5"
-                >
-                  <Hash className="h-3.5 w-3.5" />
-                  Compute SHA-256
-                </Button>
               </div>
             </div>
 
             <div className="flex items-end">
               <Button
                 type="submit"
-                disabled={isSigning}
+                disabled={isSigning || hashing}
                 className="w-full gap-2"
               >
                 <FilePlus2 className="h-4 w-4" />
                 {isSigning
                   ? "Signing Soroban Transaction..."
-                  : "Mint Invoice RWA Invoice"}
+                  : hashing
+                    ? "Hashing document…"
+                    : "Register invoice"}
               </Button>
             </div>
           </form>
