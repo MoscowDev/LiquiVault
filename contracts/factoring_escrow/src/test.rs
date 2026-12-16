@@ -69,6 +69,13 @@ fn test_end_to_end_factoring_and_settlement() {
         &RiskTier::TierB,
     );
 
+    assert!(escrow_client
+        .try_factor_invoice(&merchant, &invoice_id)
+        .is_err());
+    registry_client.respond_invoice(&debtor, &invoice_id, &true);
+    assert!(escrow_client
+        .try_factor_invoice(&merchant, &invoice_id)
+        .is_err());
     registry_client.verify_invoice(&verifier, &invoice_id, &RiskTier::TierB);
 
     let quote = escrow_client.factor_invoice(&merchant, &invoice_id);
@@ -174,6 +181,7 @@ fn verified_invoice(c: &Ctx, maturity: u64) -> u64 {
         &String::from_str(&c.env, "INV-T"),
         &RiskTier::TierB,
     );
+    c.registry.respond_invoice(&c.debtor, &id, &true);
     c.registry
         .verify_invoice(&c.verifier, &id, &RiskTier::TierB);
     id

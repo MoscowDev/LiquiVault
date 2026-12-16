@@ -178,6 +178,20 @@ impl InvoiceRegistryContract {
         env.storage().persistent().set(&inv_key, &record);
         Self::extend_persistent_ttl(&env, &inv_key);
 
+        // Store separate entries so unsolicited invoices cannot grow one unbounded debtor value.
+        let count_key = DataKey::DebtorCount(debtor.clone());
+        let count: u32 = env.storage().persistent().get(&count_key).unwrap_or(0);
+        let entry = DataKey::DebtorEntry(debtor.clone(), count);
+        env.storage().persistent().set(&entry, &invoice_id);
+        env.storage().persistent().set(
+            &count_key,
+            &count
+                .checked_add(1)
+                .ok_or(RegistryError::ArithmeticOverflow)?,
+        );
+        Self::extend_persistent_ttl(&env, &entry);
+        Self::extend_persistent_ttl(&env, &count_key);
+
         let merchant_key = DataKey::MerchantInvoices(merchant.clone());
         let mut merchant_list: Vec<u64> = env
             .storage()
@@ -209,7 +223,163 @@ impl InvoiceRegistryContract {
         Ok(invoice_id)
     }
 
-    /// Verifies an issued invoice and confirms or updates its credit risk tier.
+    /// Newest first, ten entries per request.
+    pub fn get_debtor_invoices(env: Env, debtor: Address, offset: u32) -> Vec<u64> {
+        let count: u32 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::DebtorCount(debtor.clone()))
+            .unwrap_or(0);
+        let end = count.saturating_sub(offset);
+        let mut ids = Vec::new(&env);
+        for i in (end.saturating_sub(10)..end).rev() {
+            if let Some(id) = env
+                .storage()
+                .persistent()
+                .get(&DataKey::DebtorEntry(debtor.clone(), i))
+            {
+                ids.push_back(id);
+            }
+        }
+        ids
+    }
+
+    /// Numeric status for clients whose enum decoder predates debtor decisions.
+    pub fn get_status_code(env: Env, invoice_id: u64) -> Result<u32, RegistryError> {
+        Ok(Self::load_invoice(&env, invoice_id)?.status as u32)
+    }
+
+    pub fn respond_invoice(
+        env: Env,
+        debtor: Address,
+        invoice_id: u64,
+        accept: bool,
+    ) -> Result<(), RegistryError> {
+        debtor.require_auth();
+        if Self::load_config(&env)?.paused {
+            return Err(RegistryError::ContractPaused);
+        }
+        let mut record = Self::load_invoice(&env, invoice_id)?;
+        if debtor != record.debtor {
+            return Err(RegistryError::Unauthorized);
+        }
+        if record.status != InvoiceStatus::Issued {
+            return Err(RegistryError::InvalidStatusTransition);
+        }
+        if accept && record.maturity_timestamp <= env.ledger().timestamp() {
+            return Err(RegistryError::InvalidMaturityTimestamp);
+        }
+        record.status = if accept {
+            InvoiceStatus::Acknowledged
+        } else {
+            InvoiceStatus::Rejected
+        };
+        let key = DataKey::Invoice(invoice_id);
+        env.storage().persistent().set(&key, &record);
+        Self::extend_persistent_ttl(&env, &key);
+        Self::extend_instance_ttl(&env);
+        events::emit_status_updated(&env, invoice_id, InvoiceStatus::Issued, record.status);
+        Ok(())
+    }
+
+    /// Return the active dispute round and public reason code.
+    pub fn get_dispute(env: Env, invoice_id: u64) -> Result<(u32, u32), RegistryError> {
+        if Self::load_invoice(&env, invoice_id)?.status != InvoiceStatus::Disputed {
+            return Err(RegistryError::InvalidStatusTransition);
+        }
+        env.storage()
+            .persistent()
+            .get(&DataKey::Dispute(invoice_id))
+            .ok_or(RegistryError::InvalidStatusTransition)
+    }
+
+    /// A debtor can freeze financing before escrow takes ownership.
+    pub fn open_dispute(
+        env: Env,
+        debtor: Address,
+        invoice_id: u64,
+        reason: u32,
+    ) -> Result<(), RegistryError> {
+        debtor.require_auth();
+        if Self::load_config(&env)?.paused {
+            return Err(RegistryError::ContractPaused);
+        }
+        let mut record = Self::load_invoice(&env, invoice_id)?;
+        if debtor != record.debtor {
+            return Err(RegistryError::Unauthorized);
+        }
+        if !matches!(
+            record.status,
+            InvoiceStatus::Acknowledged | InvoiceStatus::Verified
+        ) {
+            return Err(RegistryError::InvalidStatusTransition);
+        }
+        if !(1..=4).contains(&reason) {
+            return Err(RegistryError::InvalidDisputeReason);
+        }
+        let key = DataKey::Dispute(invoice_id);
+        let (last, _): (u32, u32) = env.storage().persistent().get(&key).unwrap_or((0, 0));
+        let round = last
+            .checked_add(1)
+            .ok_or(RegistryError::ArithmeticOverflow)?;
+        env.storage().persistent().set(&key, &(round, reason));
+        Self::extend_persistent_ttl(&env, &key);
+        let old = record.status;
+        record.status = InvoiceStatus::Disputed;
+        let inv = DataKey::Invoice(invoice_id);
+        env.storage().persistent().set(&inv, &record);
+        Self::extend_persistent_ttl(&env, &inv);
+        Self::extend_instance_ttl(&env);
+        events::emit_status_updated(&env, invoice_id, old, record.status);
+        env.events().publish(
+            (soroban_sdk::symbol_short!("dispute"), invoice_id, round),
+            (debtor, reason),
+        );
+        Ok(())
+    }
+
+    /// Bind a resolution to the inspected round. No previous approval survives.
+    pub fn resolve_dispute(
+        env: Env,
+        caller: Address,
+        invoice_id: u64,
+        round: u32,
+        cancel: bool,
+    ) -> Result<(), RegistryError> {
+        caller.require_auth();
+        let config = Self::load_config(&env)?;
+        if config.paused {
+            return Err(RegistryError::ContractPaused);
+        }
+        let mut record = Self::load_invoice(&env, invoice_id)?;
+        if (caller != config.verifier && caller != config.admin)
+            || caller == record.merchant
+            || caller == record.debtor
+            || caller == record.owner
+        {
+            return Err(RegistryError::Unauthorized);
+        }
+        if Self::get_dispute(env.clone(), invoice_id)?.0 != round {
+            return Err(RegistryError::InvalidStatusTransition);
+        }
+        record.status = if cancel {
+            InvoiceStatus::Cancelled
+        } else {
+            InvoiceStatus::Issued
+        };
+        let key = DataKey::Invoice(invoice_id);
+        env.storage().persistent().set(&key, &record);
+        Self::extend_persistent_ttl(&env, &key);
+        Self::extend_instance_ttl(&env);
+        events::emit_status_updated(&env, invoice_id, InvoiceStatus::Disputed, record.status);
+        env.events().publish(
+            (soroban_sdk::symbol_short!("resolved"), invoice_id, round),
+            (caller, cancel),
+        );
+        Ok(())
+    }
+
+    /// Verifies an acknowledged invoice and confirms or updates its credit risk tier.
     /// Can be invoked only by the authorized verifier oracle or the admin.
     pub fn verify_invoice(
         env: Env,
@@ -227,10 +397,13 @@ impl InvoiceRegistryContract {
         let mut record = Self::load_invoice(&env, invoice_id)?;
         // The debtor is intentionally NOT an authorized verifier: the merchant picks the debtor
         // address at mint time, so debtor self-verification would let a merchant approve fake invoices.
-        if caller != config.verifier && caller != config.admin {
+        if (caller != config.verifier && caller != config.admin)
+            || caller == record.debtor
+            || caller == record.merchant
+        {
             return Err(RegistryError::Unauthorized);
         }
-        if record.status != InvoiceStatus::Issued {
+        if record.status != InvoiceStatus::Acknowledged {
             return Err(RegistryError::InvalidStatusTransition);
         }
 
@@ -374,6 +547,12 @@ impl InvoiceRegistryContract {
             return Err(RegistryError::InvoiceAlreadyFactored);
         }
 
+        if matches!(
+            record.status,
+            InvoiceStatus::Rejected | InvoiceStatus::Disputed | InvoiceStatus::Cancelled
+        ) {
+            return Err(RegistryError::InvalidStatusTransition);
+        }
         record.owner = new_owner.clone();
         let inv_key = DataKey::Invoice(invoice_id);
         env.storage().persistent().set(&inv_key, &record);

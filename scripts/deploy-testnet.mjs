@@ -132,7 +132,9 @@ await step('deposit-senior', () => invoke(contracts.liquidityPool, 'lp', 'deposi
 await step('deposit-junior', () => invoke(contracts.liquidityPool, 'lp', 'deposit_junior', ['--provider', accounts.lp, '--amount', '200000000000']), accounts.lp);
 if (!progress.maturity) { progress.maturity = Math.floor(Date.now() / 1000) + 86400 * 60; save(); }
 const invoiceId = await step('mint-invoice', () => invoke(contracts.invoiceRegistry, 'merchant', 'mint_invoice', ['--merchant', accounts.merchant, '--debtor', accounts.debtor, '--currency', token, '--face_value', '100000000000', '--maturity_timestamp', String(progress.maturity), '--metadata_hash', sha256(`LiquiVault testnet proof ${runId}`), '--invoice_number', `PROOF-${runId}`, '--risk_tier', '1']), accounts.merchant);
-if (!Object.hasOwn(progress.steps, 'verify-invoice')) assert.equal(read(contracts.invoiceRegistry, 'get_invoice', ['--invoice_id', String(invoiceId)]).status, 0);
+if (!Object.hasOwn(progress.steps, 'acknowledge-invoice')) assert.equal(read(contracts.invoiceRegistry, 'get_invoice', ['--invoice_id', String(invoiceId)]).status, 0);
+await step('acknowledge-invoice', () => invoke(contracts.invoiceRegistry, 'debtor', 'respond_invoice', ['--debtor', accounts.debtor, '--invoice_id', String(invoiceId), '--accept']), accounts.debtor);
+if (!Object.hasOwn(progress.steps, 'verify-invoice')) assert.equal(read(contracts.invoiceRegistry, 'get_invoice', ['--invoice_id', String(invoiceId)]).status, 5);
 await step('verify-invoice', () => invoke(contracts.invoiceRegistry, 'verifier', 'verify_invoice', ['--caller', accounts.verifier, '--invoice_id', String(invoiceId), '--risk_tier', '1']), accounts.verifier);
 if (!Object.hasOwn(progress.steps, 'factor-invoice')) assert.equal(read(contracts.invoiceRegistry, 'get_invoice', ['--invoice_id', String(invoiceId)]).status, 1);
 const quote = await step('factor-invoice', () => invoke(contracts.factoringEscrow, 'merchant', 'factor_invoice', ['--merchant', accounts.merchant, '--invoice_id', String(invoiceId)]), accounts.merchant);

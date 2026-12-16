@@ -16,4 +16,5 @@ pub enum RegistryError {
     SameParties = 10,
     ContractPaused = 11,
     DuplicateDocument = 12,
+    InvalidDisputeReason = 13,
 }

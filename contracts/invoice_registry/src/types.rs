@@ -16,7 +16,7 @@ pub enum RiskTier {
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum InvoiceStatus {
-    /// Newly minted by a merchant, awaiting configured verifier/admin approval
+    /// Newly minted by a merchant, awaiting debtor response
     Issued = 0,
     /// Approved by the configured verifier or admin, eligible for factoring
     Verified = 1,
@@ -26,6 +26,10 @@ pub enum InvoiceStatus {
     Settled = 3,
     /// Past grace period without repayment
     Defaulted = 4,
+    Acknowledged = 5,
+    Rejected = 6,
+    Disputed = 7,
+    Cancelled = 8,
 }
 
 #[contracttype]
@@ -61,5 +65,8 @@ pub enum DataKey {
     NextInvoiceId,
     Invoice(u64),
     MerchantInvoices(Address),
+    Dispute(u64),
+    DebtorCount(Address),
+    DebtorEntry(Address, u32),
     Document(Address, BytesN<32>),
 }

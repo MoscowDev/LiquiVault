@@ -119,6 +119,13 @@ fn registry_and_escrow_wire_records_round_trip_all_variants() {
         (registry::RiskTier::TierC, RiskTier::TierC),
     ] {
         for (status, local_status) in [
+            (
+                registry::InvoiceStatus::Acknowledged,
+                InvoiceStatus::Acknowledged,
+            ),
+            (registry::InvoiceStatus::Disputed, InvoiceStatus::Disputed),
+            (registry::InvoiceStatus::Cancelled, InvoiceStatus::Cancelled),
+            (registry::InvoiceStatus::Rejected, InvoiceStatus::Rejected),
             (registry::InvoiceStatus::Issued, InvoiceStatus::Issued),
             (registry::InvoiceStatus::Verified, InvoiceStatus::Verified),
             (registry::InvoiceStatus::Factored, InvoiceStatus::Factored),

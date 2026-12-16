@@ -25,6 +25,10 @@ pub enum InvoiceStatus {
     Factored = 2,
     Settled = 3,
     Defaulted = 4,
+    Acknowledged = 5,
+    Rejected = 6,
+    Disputed = 7,
+    Cancelled = 8,
 }
 
 #[contracttype]

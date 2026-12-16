@@ -27,7 +27,7 @@ Crates are declared as rlibs for host tests. The explicit cdylib builds produce 
 
 | Contract | Main entry points | Authority |
 | --- | --- | --- |
-| Registry | `mint_invoice`, `verify_invoice`, `get_invoice`, `get_merchant_invoices`, `transfer_ownership` | Merchant mints; configured verifier/admin verifies; eligible owner transfers |
+| Registry | `mint_invoice`, `get_debtor_invoices`, `respond_invoice`, `verify_invoice`, `get_invoice`, `get_merchant_invoices`, `transfer_ownership` | Merchant issues, debtor accepts or rejects, separate verifier/admin verifies |
 | Registry lifecycle | `mark_factored`, `mark_settled`, `mark_defaulted` | Configured escrow only |
 | Pool | `deposit`, `withdraw`, `deposit_junior`, `withdraw_junior`, state/position getters | Provider authorizes token/share operations |
 | Pool lifecycle | `allocate_liquidity`, `repay_liquidity`, `write_off_default` | Configured escrow; payer also authorizes repayment |
@@ -68,3 +68,15 @@ No mainnet readiness, independent audit, legal collection infrastructure or Drip
 ### Document replay protection
 
 On a fresh registry, a merchant can mint a given 32-byte document hash once, even if the invoice number changes. Registry error 12 means the document was already submitted. Check existing invoices before retrying. A different wallet or modified file can still represent the same debt. Verifiers must check the underlying obligation. Older records have no index entry. Use a fresh deployment or backfill historical commitments before relying on this check.
+
+### Debtor review
+
+Deploy the updated registry and escrow together on a fresh instance. Historical records lack debtor index entries and prior approvals do not establish consent. The published Testnet receipts predate this flow.
+
+Use get_debtor_invoices(debtor, offset) for ten IDs at a time, newest first. The named debtor signs respond_invoice(debtor, invoice_id, accept) once per review cycle. Acceptance before maturity sets Acknowledged (5). Rejection sets Rejected (6) permanently. A separate verifier or admin must approve before factoring. A wallet signature proves control of the address supplied by the merchant. Check the debtor's identity and the underlying obligation independently.
+
+### Disputes before financing
+
+The named debtor can call open_dispute(debtor, invoice_id, reason) on Acknowledged or Verified invoices. Public codes are 1 for amount or currency, 2 for terms, 3 for document mismatch and 4 for other. Keep evidence private. Disputed (7) blocks transfer, verification and factoring. The registry publishes dispute and resolved events with the invoice ID and round.
+
+Read get_dispute(invoice_id) for the active (round, reason). A verifier or admin distinct from merchant, owner and debtor calls resolve_dispute(caller, invoice_id, round, cancel). True permanently cancels (8). False returns to Issued for new debtor consent and verification. Old rounds cannot resolve newer disputes. The first confirmed transition determines whether financing or a dispute takes effect. No funded invoice can be disputed through these methods.
