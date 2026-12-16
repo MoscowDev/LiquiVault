@@ -1,4 +1,10 @@
 "use client";
+import {
+  submitDispute,
+  type DisputeAction,
+  readInvoice,
+  submitDecision,
+} from "@/lib/debtor";
 import React, {
   createContext,
   useContext,
@@ -74,6 +80,8 @@ export interface WalletContextType {
   mintInvoice: (input: MintInvoiceInput) => Promise<UIInvoice>;
   factorInvoice: (invoiceId: number) => Promise<void>;
   settleInvoice: (invoiceId: number) => Promise<void>;
+  disputeInvoice: (id: bigint, action: DisputeAction) => Promise<void>;
+  respondInvoice: (id: bigint, accept: boolean) => Promise<void>;
   verifyInvoice: (invoiceId: bigint, tier: RiskTier) => Promise<void>;
   depositLiquidity: (amountUsdc: number) => Promise<void>;
   withdrawLiquidity: (sharesAmount: number) => Promise<void>;
@@ -208,7 +216,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           sdk.invoiceRegistry.getMerchantInvoices(address),
         ]);
         const records = await Promise.all(
-          ids.map((id) => sdk.invoiceRegistry.getInvoice(id)),
+          ids.map((id) => readInvoice(sdk, id)),
         );
         const nextQuotes: Record<number, DiscountQuote> = {};
         await Promise.all(
@@ -464,6 +472,22 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       id,
     );
   };
+  const disputeInvoice = async (id: bigint, action: DisputeAction) => {
+    await execute(
+      "reason" in action ? "OPEN_DISPUTE" : "RESOLVE_DISPUTE",
+      0,
+      () => submitDispute(sdk, requireAddress(), id, action, sign),
+      Number.isSafeInteger(Number(id)) ? Number(id) : undefined,
+    );
+  };
+  const respondInvoice = async (id: bigint, accept: boolean) => {
+    await execute(
+      "RESPOND_INVOICE",
+      0,
+      () => submitDecision(sdk, requireAddress(), id, accept, sign),
+      Number.isSafeInteger(Number(id)) ? Number(id) : undefined,
+    );
+  };
   const verifyInvoice = async (id: bigint, tier: RiskTier) => {
     await execute("VERIFY_INVOICE", 0, () =>
       sdk.invoiceRegistry.verifyInvoice(
@@ -515,6 +539,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         mintInvoice,
         factorInvoice,
         settleInvoice,
+        disputeInvoice,
+        respondInvoice,
         verifyInvoice,
         depositLiquidity,
         withdrawLiquidity,

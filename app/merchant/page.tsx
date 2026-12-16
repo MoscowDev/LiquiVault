@@ -427,7 +427,13 @@ export default function MerchantPage() {
                         </Button>
                       ) : (
                         <span className="text-xs font-mono text-slate-500">
-                          Escrow #{inv.escrowId} Settled
+                          {inv.status === "Issued"
+                            ? "Awaiting debtor"
+                            : inv.status === "Acknowledged"
+                              ? "Awaiting verifier"
+                              : inv.status === "Verified"
+                                ? "Quote unavailable"
+                                : inv.status}
                         </span>
                       )}
                     </TableCell>

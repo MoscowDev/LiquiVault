@@ -34,7 +34,7 @@ Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Def
 - Starts disconnected; missing Freighter and network/account mismatches produce errors.
 - Reads real balances/positions and the connected merchant's invoices.
 - Uses escrow's quote preview, including origination fees and current configuration.
-- Mints invoices as `Issued`; independent configured verifier/admin approval is required before factoring.
+- Mints invoices as `Issued`; the named debtor accepts or permanently rejects in `/debtor`. A separate verifier/admin must approve an acknowledged invoice before factoring. Configure a fresh registry and escrow with debtor support. The historical deployment predates these calls. The pinned SDK uses the generic transaction builder and numeric status fallback in `lib/debtor.ts`.
 - Prepares and signs transactions through the SDK, waits for confirmation and refreshes reads. Rejections do not generate fake balances or hashes.
 - Shows the failing stage and contract error code from SDK typed errors. If submission or confirmation is interrupted, it shows the submitted hash with a Stellar Expert lookup link and asks you to check it before retrying; an unknown outcome is never shown as success.
 - Refreshes snapshots every 30 seconds. Activity shows confirmed writes in this session only.
@@ -60,3 +60,5 @@ Lint failures fail CI. New SDK API changes must be merged before dependent front
 The [manual wallet walkthrough](https://github.com/MoscowDev/LiquiVault/blob/main/docs/wallet-demo.md) explains test-token trustlines, obtaining tokens from an issuer you control and independent invoice verification. The lint toolchain uses ESLint 9 to respect the current Next plugin peer ranges; the lockfile and scoped minimatch override keep its dependency graph audited. Do not replace these with forced peer installs.
 
 [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Architecture](https://github.com/MoscowDev/LiquiVault/blob/main/docs/architecture.md)
+
+In /debtor, an acknowledged or verified invoice can be disputed before financing. Only a public reason category goes on-chain. Review the invoice ID in /verifier with a separate authorized account. Return it for fresh consent or permanently cancel it. This requires the updated registry and escrow.

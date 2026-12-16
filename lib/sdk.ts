@@ -57,7 +57,15 @@ export function createSDK() {
 
 export type RiskTier = "Tier A" | "Tier B" | "Tier C";
 export type InvoiceStatus =
-  "Issued" | "Verified" | "Factored" | "Settled" | "Defaulted";
+  | "Issued"
+  | "Acknowledged"
+  | "Rejected"
+  | "Disputed"
+  | "Cancelled"
+  | "Verified"
+  | "Factored"
+  | "Settled"
+  | "Defaulted";
 
 export interface UIInvoice {
   id: number;
@@ -80,6 +88,9 @@ export interface UIProtocolTransaction {
   id: string;
   type:
     | "MINT_INVOICE"
+    | "RESPOND_INVOICE"
+    | "OPEN_DISPUTE"
+    | "RESOLVE_DISPUTE"
     | "VERIFY_INVOICE"
     | "FACTOR_INVOICE"
     | "SETTLE_ESCROW"

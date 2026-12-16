@@ -37,10 +37,11 @@ export function Navbar() {
 
   const navItems = [
     { href: "/setup", label: "Testnet setup", icon: ShieldCheck },
+    { href: "/debtor", label: "Debtor", icon: FileText },
     { href: "/verifier", label: "Verifier", icon: ShieldCheck },
-    { href: "/dashboard", label: "Protocol Analytics", icon: BarChart3 },
-    { href: "/merchant", label: "Merchant Factoring", icon: FileText },
-    { href: "/investor", label: "Liquidity Vault (LP)", icon: Landmark },
+    { href: "/dashboard", label: "Analytics", icon: BarChart3 },
+    { href: "/merchant", label: "Merchant", icon: FileText },
+    { href: "/investor", label: "Liquidity", icon: Landmark },
   ];
 
   return (
@@ -61,7 +62,7 @@ export function Navbar() {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden xl:flex items-center space-x-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -137,7 +138,7 @@ export function Navbar() {
         Testnet token ? {dataStatus}
       </div>
       {/* Mobile Navigation Bar */}
-      <div className="flex md:hidden border-t border-slate-800/80 bg-slate-950 px-4 py-2 justify-around">
+      <div className="flex xl:hidden overflow-x-auto gap-3 border-t border-slate-800/80 bg-slate-950 px-4 py-2 justify-around">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;

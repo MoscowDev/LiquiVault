@@ -46,8 +46,15 @@ export default function SetupPage() {
             Mint an invoice
           </Link>{" "}
           with a future maturity, debtor public address and document hash. Use
-          synthetic documents only. An authorized verifier must approve it
-          before factoring; connecting as a debtor grants no verifier rights.
+          synthetic documents only. Connect the named debtor wallet and open the{" "}
+          <Link href="/debtor" className="underline">
+            debtor inbox
+          </Link>{" "}
+          to accept or reject. After acceptance, a separate{" "}
+          <Link href="/verifier" className="underline">
+            verifier
+          </Link>{" "}
+          must approve before factoring.
         </li>
         <li>
           After verifier approval, factor the invoice and inspect the confirmed
