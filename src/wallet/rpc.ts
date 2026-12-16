@@ -68,7 +68,17 @@ export function decodeContractValue(value: unknown, key = ""): any {
           const statuses =
             "net_payout" in value && !("owner" in value)
               ? ["Active", "Settled", "Defaulted"]
-              : ["Issued", "Verified", "Factored", "Settled", "Defaulted"];
+              : [
+                  "Issued",
+                  "Verified",
+                  "Factored",
+                  "Settled",
+                  "Defaulted",
+                  "Acknowledged",
+                  "Rejected",
+                  "Disputed",
+                  "Cancelled",
+                ];
           return [camel, statuses[v]];
         }
         return [camel, decodeContractValue(v, camel)];

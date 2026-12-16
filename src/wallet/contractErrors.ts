@@ -13,6 +13,7 @@ const contractErrors = {
     10: "SameParties",
     11: "ContractPaused",
     12: "DuplicateDocument",
+    13: "InvalidDisputeReason",
   },
   liquidity_pool: {
     1: "AlreadyInitialized",

@@ -20,6 +20,10 @@ export const RISK_TIER_RATES_BPS: Record<RiskTier, number> = {
 
 export enum InvoiceStatus {
   Issued = "Issued",
+  Acknowledged = "Acknowledged",
+  Rejected = "Rejected",
+  Disputed = "Disputed",
+  Cancelled = "Cancelled",
   Verified = "Verified",
   Factored = "Factored",
   Settled = "Settled",

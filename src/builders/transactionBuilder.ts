@@ -117,6 +117,8 @@ export class LiquiVaultTransactionBuilder {
   ): xdr.Operation {
     const u64Methods = [
       "get_invoice",
+      "get_status_code",
+      "get_dispute",
       "get_escrow_record",
       "preview_factoring_quote",
     ];
@@ -124,6 +126,9 @@ export class LiquiVaultTransactionBuilder {
       if (
         (u64Methods.includes(method) && index === 0) ||
         ([
+          "respond_invoice",
+          "open_dispute",
+          "resolve_dispute",
           "verify_invoice",
           "factor_invoice",
           "settle_invoice",
@@ -216,6 +221,44 @@ export class LiquiVaultTransactionBuilder {
         params.invoiceNumber,
         params.riskTier,
       ],
+    );
+  }
+
+  public async buildOpenDisputeTx(debtor: string, id: bigint, reason: number) {
+    if (!Number.isInteger(reason) || reason < 1 || reason > 4)
+      throw new RangeError("Invalid dispute reason");
+    return this.encodeEnvelope(
+      this.config.contracts.invoiceRegistry,
+      "open_dispute",
+      debtor,
+      [debtor, id, reason],
+    );
+  }
+  public async buildResolveDisputeTx(
+    caller: string,
+    id: bigint,
+    round: number,
+    cancel: boolean,
+  ) {
+    if (!Number.isInteger(round) || round < 1 || round > 0xffffffff)
+      throw new RangeError("Invalid dispute round");
+    return this.encodeEnvelope(
+      this.config.contracts.invoiceRegistry,
+      "resolve_dispute",
+      caller,
+      [caller, id, round, cancel],
+    );
+  }
+  public async buildRespondInvoiceTx(
+    debtor: string,
+    invoiceId: bigint,
+    accept: boolean,
+  ): Promise<string> {
+    return this.encodeEnvelope(
+      this.config.contracts.invoiceRegistry,
+      "respond_invoice",
+      debtor,
+      [debtor, invoiceId, accept],
     );
   }
 

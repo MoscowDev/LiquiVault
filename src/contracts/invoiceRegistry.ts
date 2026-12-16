@@ -88,6 +88,67 @@ export class InvoiceRegistryClient {
     return this.rpc.executeContractCall<bigint>(txXdr, signTransaction);
   }
 
+  /** Return at most ten IDs, newest first. Offset counts invoices, not pages. */
+  public async getDebtorInvoices(
+    debtor: string,
+    offset = 0,
+  ): Promise<bigint[]> {
+    if (!Number.isInteger(offset) || offset < 0 || offset > 0xffffffff)
+      throw new RangeError("Invalid debtor invoice offset");
+    return this.rpc.simulateViewCall<bigint[]>(
+      this.config.contracts.invoiceRegistry,
+      "get_debtor_invoices",
+      [debtor, offset],
+    );
+  }
+
+  public async getDispute(id: bigint) {
+    const [round, reason] = await this.rpc.simulateViewCall<[number, number]>(
+      this.config.contracts.invoiceRegistry,
+      "get_dispute",
+      [id],
+    );
+    return { round, reason };
+  }
+  public async openDispute(
+    debtor: string,
+    id: bigint,
+    reason: 1 | 2 | 3 | 4,
+    sign: (xdr: string) => Promise<string>,
+  ) {
+    return this.rpc.executeContractCall<void>(
+      await this.builder.buildOpenDisputeTx(debtor, id, reason),
+      sign,
+    );
+  }
+  public async resolveDispute(
+    caller: string,
+    id: bigint,
+    round: number,
+    cancel: boolean,
+    sign: (xdr: string) => Promise<string>,
+  ) {
+    return this.rpc.executeContractCall<void>(
+      await this.builder.buildResolveDisputeTx(caller, id, round, cancel),
+      sign,
+    );
+  }
+
+  /** The named debtor signs one decision per review cycle. Approval by a verifier is still required. */
+  public async respondInvoice(
+    debtor: string,
+    invoiceId: bigint,
+    accept: boolean,
+    signTransaction: (xdr: string) => Promise<string>,
+  ): Promise<TransactionResult<void>> {
+    const tx = await this.builder.buildRespondInvoiceTx(
+      debtor,
+      invoiceId,
+      accept,
+    );
+    return this.rpc.executeContractCall<void>(tx, signTransaction);
+  }
+
   /**
    * Builds and submits a `verify_invoice` transaction by an authorized verifier oracle or the admin (the debtor is not authorized).
    */

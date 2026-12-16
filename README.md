@@ -75,7 +75,7 @@ const result = await sdk.invoiceRegistry.createInvoice({
 console.log(result.txHash, result.ledger, result.returnValue);
 ```
 
-The source must be funded. Minting creates `Issued`, not `Verified`; a configured verifier/admin must approve separately. The SDK fetches the source sequence, builds a real Stellar transaction, prepares footprint/auth/resource fees, asks the wallet to sign, validates the body and polls for confirmation. `PENDING` is not success. A failed ledger transaction raises an error. Inspect any reported hash before retrying a timeout or interrupted confirmation. Serialize writes from the same source account, including writes from other tabs/tools.
+The source must be funded. Minting creates `Issued`. On a fresh deployment with debtor review, call `sdk.invoiceRegistry.getDebtorInvoices(debtor, offset)` to list up to ten IDs newest first. Inspect each with `getInvoice(id)`. The debtor signs `respondInvoice(debtor, id, accept, signTransaction)` once per review cycle. Rejection is final. Acceptance requires a separate verifier/admin to approve before financing. The SDK fetches the source sequence, builds a real Stellar transaction, prepares footprint/auth/resource fees, asks the wallet to sign, validates the body and polls for confirmation. `PENDING` is not success. A failed ledger transaction raises an error. Inspect any reported hash before retrying a timeout or interrupted confirmation. Serialize writes from the same source account, including writes from other tabs/tools.
 
 ## Types and limitations
 
@@ -96,3 +96,7 @@ LIQUIVAULT_TESTNET=1 npm test -- tests/testnet.test.ts
 PowerShell: `$env:LIQUIVAULT_TESTNET='1'; npm test -- tests/testnet.test.ts`. This reads the fixture deployment and prepares an unsigned mint with actual resource/auth data. It never signs or submits. Testnet resets/archival must fail visibly. Signed deployment evidence is maintained in the [contracts record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json).
 
 [Architecture](https://github.com/MoscowDev/LiquiVault/blob/main/docs/architecture.md) | [Security](SECURITY.md) | [Evidence](https://github.com/MoscowDev/LiquiVault/blob/main/docs/EVIDENCE.md)
+
+### Pre-financing disputes
+
+Use `sdk.invoiceRegistry.openDispute(debtor, id, reason, sign)` before factoring. Public reasons are 1 for amount or currency, 2 for terms, 3 for document mismatch and 4 for other. Inspect `getDispute(id)`, then pass its round to `resolveDispute(caller, id, round, cancel, sign)`. Only a separate verifier or admin can resolve. Set cancel to true for permanent cancellation or false for a new consent cycle.

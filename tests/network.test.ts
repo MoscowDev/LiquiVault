@@ -310,3 +310,56 @@ it("rejects a failed ledger transaction instead of using simulation output", asy
     ).executeContractCall(tx.toXDR(), async (encoded) => encoded),
   ).rejects.toThrow("Transaction failed: failed-hash");
 });
+
+it("encodes both debtor decisions with full-width IDs and decodes the appended states", async () => {
+  for (const accept of [true, false]) {
+    const args = argsFor(
+      sdk.builder.buildOperation(contract, "respond_invoice", [
+        signer.publicKey(),
+        2n ** 60n,
+        accept,
+      ]),
+    );
+    expect(args.map((a) => a.type)).toEqual([
+      "scvAddress",
+      "scvU64",
+      "scvBool",
+    ]);
+    expect(args[2].value).toBe(accept);
+  }
+  expect(decodeContractValue({ status: 5 }).status).toBe("Acknowledged");
+  expect(decodeContractValue({ status: 6 }).status).toBe("Rejected");
+  await expect(
+    sdk.invoiceRegistry.getDebtorInvoices(signer.publicKey(), -1),
+  ).rejects.toThrow(RangeError);
+});
+
+it("encodes dispute IDs, rounds, reasons and resolutions", async () => {
+  const id = 2n ** 60n;
+  for (const [method, args, types] of [
+    ["get_dispute", [id], ["scvU64"]],
+    [
+      "open_dispute",
+      [signer.publicKey(), id, 2],
+      ["scvAddress", "scvU64", "scvU32"],
+    ],
+    [
+      "resolve_dispute",
+      [signer.publicKey(), id, 1, false],
+      ["scvAddress", "scvU64", "scvU32", "scvBool"],
+    ],
+  ] as const)
+    expect(
+      argsFor(sdk.builder.buildOperation(contract, method, [...args])).map(
+        (a) => a.type,
+      ),
+    ).toEqual(types);
+  expect(decodeContractValue({ status: 7 }).status).toBe("Disputed");
+  expect(decodeContractValue({ status: 8 }).status).toBe("Cancelled");
+  await expect(
+    sdk.builder.buildOpenDisputeTx(signer.publicKey(), id, 0),
+  ).rejects.toThrow(RangeError);
+  await expect(
+    sdk.builder.buildResolveDisputeTx(signer.publicKey(), id, 0, false),
+  ).rejects.toThrow(RangeError);
+});
