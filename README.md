@@ -2,7 +2,7 @@
 
 [![Docs](https://github.com/MoscowDev/LiquiVault/actions/workflows/ci.yml/badge.svg)](https://github.com/MoscowDev/LiquiVault/actions/workflows/ci.yml)
 
-An experimental invoice-factoring application on Stellar Soroban. A merchant records an invoice commitment, an authorized verifier approves it, and a liquidity pool finances an advance. Repayment distributes yield; defaults consume junior capital before senior capital.
+An experimental invoice-factoring application on Stellar Soroban. A merchant records an invoice commitment, the debtor accepts it, an independent verifier approves it, and a liquidity pool finances an advance. Repayment distributes yield; defaults consume junior capital before senior capital.
 
 **Testnet only, pre-audit.** The demonstration token is issued for testing; it is not Circle-issued USDC. Neither tranche guarantees principal or returns. The contracts record on-chain ownership; they do not establish legal title, verify commercial documents, or enforce repayment off-chain.
 
@@ -26,7 +26,7 @@ Each code repository has its own CI and contribution guide. File implementation 
 ## Implemented behavior
 
 1. A merchant mints an invoice in `Issued` status with debtor, token, amount, maturity and a SHA-256 document commitment.
-2. The configured verifier or admin sets its risk tier and marks it `Verified`. Debtor status alone grants no verification rights.
+2. The named debtor accepts or permanently rejects the invoice. Only an `Acknowledged` invoice can become `Verified` through a separate verifier or admin. This workflow requires the new registry and escrow. The hosted demo and historical receipts predate it.
 3. The merchant factors a verified, unexpired invoice. Escrow updates the registry and sends the pool-funded net advance atomically.
 4. Any authorized payer can repay the face value. The pool recovers the advance and divides the discount into treasury and LP yield.
 5. After maturity plus the configured grace period, the escrow admin can default an unpaid advance. Junior assets absorb losses first; senior assets absorb the remainder.

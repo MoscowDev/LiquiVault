@@ -29,7 +29,15 @@ For a small demonstration, change the form's sample amount to 1,000 test tokens,
 
 Mint a 1,000-test-token invoice with a distinct debtor account, future maturity, reference and metadata hash. Replace any larger sample amount in the form. The result must be **Issued**. The verifier/admin must inspect the underlying test data and approve separately; minting does not perform automatic verification.
 
-For a deployment you control, verify with its separate verifier alias:
+On a fresh deployment of the updated contracts, reconnect with the named debtor wallet and visit /debtor. Check the document digest, amount, currency, merchant and maturity before accepting. Verify that the status becomes **Acknowledged**. Use a second synthetic document to test rejection. A rejected invoice must remain ineligible for verification and financing. Older hosted builds and receipts predate these checks.
+
+For a deployment you control, the equivalent acceptance command is
+
+```sh
+stellar contract invoke --id <invoiceRegistry> --source debtor --network testnet -- respond_invoice --debtor <DEBTOR_PUBLIC_KEY> --invoice_id <ID> --accept
+```
+
+Then verify with a separate verifier alias.
 
 ```sh
 stellar --config-dir .stellar/proofs/<run-id>/config contract invoke \
@@ -41,8 +49,15 @@ Wait for the next snapshot, preview the contract quote and factor the verified i
 
 ## Check failure behavior
 
-Record the session using the [session worksheet](SESSION_WORKSHEET.md). Keep it marked incomplete until the official extension actually signs and the network confirms the lifecycle. Record the public wallet address, date, browser/Freighter versions, frontend commit or hosted build provenance, invoice ID, and each transaction hash. Capture separate verifier approval, before/after balances and Issued/Verified/Factored/Settled transitions. Rejection must leave balances unchanged and produce no submitted success transaction. Record actual account/network-switch behavior too. A redemption attempt during the 24-hour lock should explain why it is unavailable; do not claim a completed redemption without waiting and confirming it.
+Record the session using the [session worksheet](SESSION_WORKSHEET.md). Keep it marked incomplete until the official extension actually signs and the network confirms the lifecycle. Record the public wallet address, date, browser/Freighter versions, frontend commit or hosted build provenance, invoice ID, and each transaction hash. Capture separate verifier approval, before/after balances and Issued/Acknowledged/Verified/Factored/Settled transitions. Rejection must leave balances unchanged and produce no submitted success transaction. Record actual account/network-switch behavior too. A redemption attempt during the 24-hour lock should explain why it is unavailable; do not claim a completed redemption without waiting and confirming it.
 
 Reject a wallet signature: no success hash or artificial balance change should appear. Switch the wallet account/network: reconnect before continuing. If submission or confirmation is interrupted, inspect the reported hash on testnet before retrying. A transaction may confirm after a client timeout.
 
 The UI lists the connected merchant's invoices and confirmed activity from this session, not a global history. APY/default-rate history and KYB/SEP-10/SEP-24 flows are unavailable. A checklist run is not an independent audit or production certification.
+
+## Test a pre-financing dispute on a fresh deployment
+
+1. Accept an invoice. From the debtor inbox, choose a public reason and sign **Open dispute**. Keep supporting evidence off-chain.
+2. Confirm the merchant cannot factor and the verifier cannot approve while the status is Disputed. Inspect the same ID in /verifier using a verifier or admin distinct from the debtor, merchant and current owner.
+3. Choose **Return for debtor review**. Confirm the status is Issued and both approvals are required again.
+4. Accept and verify again. Open a second dispute before financing. Check that its round increased, then choose **Cancel invoice permanently**. Confirm the status remains Cancelled and financing is unavailable.
