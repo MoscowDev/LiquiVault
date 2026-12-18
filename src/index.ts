@@ -7,6 +7,7 @@ import { FreighterWalletAdapter } from "./wallet/freighter";
 import { RpcTransportHandler, StellarRpcHelper } from "./wallet/rpc";
 
 export * from "./types";
+export * from "./events";
 export * from "./contracts";
 export * from "./builders";
 export * from "./wallet";

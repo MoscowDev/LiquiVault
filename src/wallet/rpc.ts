@@ -17,6 +17,7 @@ import {
 } from "../types";
 import { LiquiVaultTransactionBuilder } from "../builders/transactionBuilder";
 import { LiquiVaultTransactionError } from "./transactionError";
+import { invoiceStatuses } from "../events";
 
 /** Injectable official RPC server, so tests exercise the same XDR path as production. */
 export type RpcTransportHandler = rpc.Server;
@@ -68,17 +69,7 @@ export function decodeContractValue(value: unknown, key = ""): any {
           const statuses =
             "net_payout" in value && !("owner" in value)
               ? ["Active", "Settled", "Defaulted"]
-              : [
-                  "Issued",
-                  "Verified",
-                  "Factored",
-                  "Settled",
-                  "Defaulted",
-                  "Acknowledged",
-                  "Rejected",
-                  "Disputed",
-                  "Cancelled",
-                ];
+              : invoiceStatuses;
           return [camel, statuses[v]];
         }
         return [camel, decodeContractValue(v, camel)];

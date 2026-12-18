@@ -100,3 +100,21 @@ PowerShell: `$env:LIQUIVAULT_TESTNET='1'; npm test -- tests/testnet.test.ts`. Th
 ### Pre-financing disputes
 
 Use `sdk.invoiceRegistry.openDispute(debtor, id, reason, sign)` before factoring. Public reasons are 1 for amount or currency, 2 for terms, 3 for document mismatch and 4 for other. Inspect `getDispute(id)`, then pass its round to `resolveDispute(caller, id, round, cancel, sign)`. Only a separate verifier or admin can resolve. Set cancel to true for permanent cancellation or false for a new consent cycle.
+## Reading contract events
+
+Pass each parsed Stellar RPC event and the configured contract addresses to `decodeLiquiVaultEvent`. It returns a typed event or `null` for unsupported topics, unrelated contracts, failed calls or malformed fields.
+
+```ts
+import { decodeLiquiVaultEvent } from "@liquivault/sdk";
+
+for (const event of response.events) {
+  const entry = decodeLiquiVaultEvent(event, sdk.config.contracts);
+  if (entry?.name === "status") {
+    console.log(entry.invoiceId, entry.previous, entry.status);
+  } else if (entry?.name === "settled") {
+    console.log(entry.invoiceId, entry.payer, entry.faceValue);
+  }
+}
+```
+
+Debtor decisions use `status`. Verifier approval has a separate `verified` event. Escrow events cover financing, settlement and default. Pool events cover both tranches, allocation, repayment and losses. Invoice IDs and token amounts remain bigint values in contract units. RPC history is limited by provider retention. Use `sdk.factoringEscrow.getEscrowRecord(invoiceId)` to check current repayment state.
