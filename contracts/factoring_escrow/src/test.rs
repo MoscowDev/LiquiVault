@@ -188,6 +188,34 @@ fn verified_invoice(c: &Ctx, maturity: u64) -> u64 {
 }
 
 #[test]
+fn dispute_blocks_funding_and_repayment_until_fresh_approval() {
+    let c = setup();
+    let id = verified_invoice(&c, 1_700_000_000 + 86_400 * 30);
+    let token = TokenClient::new(&c.env, &c.usdc);
+    let balance = token.balance(&c.debtor);
+    c.registry.open_dispute(&c.debtor, &id, &1);
+    assert!(c.escrow.try_factor_invoice(&c.merchant, &id).is_err());
+    assert!(c.escrow.try_settle_invoice(&c.debtor, &id).is_err());
+    assert_eq!(token.balance(&c.debtor), balance);
+    assert_eq!(token.balance(&c.merchant), 0);
+    assert!(c.escrow.try_get_escrow_record(&id).is_err());
+    assert_eq!(c.registry.get_invoice(&id).status, InvoiceStatus::Disputed);
+
+    c.registry.resolve_dispute(&c.verifier, &id, &1, &false);
+    assert!(c.escrow.try_factor_invoice(&c.merchant, &id).is_err());
+    c.registry.respond_invoice(&c.debtor, &id, &true);
+    assert!(c.escrow.try_factor_invoice(&c.merchant, &id).is_err());
+    c.registry
+        .verify_invoice(&c.verifier, &id, &RiskTier::TierB);
+    c.escrow.factor_invoice(&c.merchant, &id);
+    assert!(c.registry.try_open_dispute(&c.debtor, &id, &1).is_err());
+    c.escrow.settle_invoice(&c.debtor, &id);
+    assert_eq!(token.balance(&c.debtor), 0);
+    assert_eq!(c.registry.get_invoice(&id).status, InvoiceStatus::Settled);
+    assert!(c.escrow.try_settle_invoice(&c.debtor, &id).is_err());
+}
+
+#[test]
 fn test_set_paused_blocks_factoring_but_allows_repayment() {
     let c = setup();
     let id = verified_invoice(&c, 1_700_000_000 + 86_400 * 30);
