@@ -135,7 +135,7 @@ export default function DashboardPage() {
             <p className="text-xs text-slate-400">
               Share Index:{" "}
               <span className="font-mono text-slate-200">
-                1 lvUSDC = {poolMetrics.sharePriceUsdc.toFixed(4)} USDC
+                1 senior share = {poolMetrics.sharePriceUsdc.toFixed(4)} LVTEST
               </span>
             </p>
           </CardContent>
@@ -172,7 +172,7 @@ export default function DashboardPage() {
             <CardTitle>Capital Utilization & Reserve Health</CardTitle>
             <CardDescription>
               Contract snapshot allocation between active invoice advances and
-              liquid USDC reserves.
+              liquid LVTEST reserves.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -199,7 +199,7 @@ export default function DashboardPage() {
               </div>
               <div>
                 <span className="text-xs text-slate-400">
-                  Idle Liquid USDC Buffer
+                  Idle Liquid LVTEST Buffer
                 </span>
                 <p className="mt-1 font-mono text-lg font-semibold text-emerald-400">
                   {formatUSDC(poolMetrics.availableLiquidityUsdc)}
@@ -253,7 +253,7 @@ export default function DashboardPage() {
                 <TableHead>Operation</TableHead>
                 <TableHead>Invoice ID</TableHead>
                 <TableHead>Signer / Actor</TableHead>
-                <TableHead>Amount (USDC)</TableHead>
+                <TableHead>Amount (LVTEST)</TableHead>
                 <TableHead>Soroban Tx Hash</TableHead>
                 <TableHead>Time</TableHead>
                 <TableHead className="text-right">Status</TableHead>

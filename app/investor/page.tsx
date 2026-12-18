@@ -128,18 +128,18 @@ export default function InvestorPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between">
-              <span>lvUSDC LP Shares Balance</span>
+              <span>Senior share balance</span>
               <Coins className="h-4 w-4 text-sky-400" />
             </CardDescription>
             <CardTitle className="text-2xl font-mono text-sky-400">
-              {lpSharesBalance.toLocaleString()} lvUSDC
+              {lpSharesBalance.toLocaleString()} senior shares
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-slate-400">
-              Exchange Rate: 1 lvUSDC ={" "}
+              Exchange Rate: 1 senior share ={" "}
               <span className="font-mono text-slate-200">
-                {poolMetrics.sharePriceUsdc.toFixed(4)} USDC
+                {poolMetrics.sharePriceUsdc.toFixed(4)} LVTEST
               </span>
             </p>
           </CardContent>
@@ -157,7 +157,7 @@ export default function InvestorPage() {
           </CardHeader>
           <CardContent>
             <p className="text-xs text-slate-400">
-              Senior yield allocation accrues to lvUSDC share value
+              Senior yield allocation accrues to senior share value
             </p>
           </CardContent>
         </Card>
@@ -186,8 +186,8 @@ export default function InvestorPage() {
           <CardHeader>
             <CardTitle>Manage Vault Liquidity</CardTitle>
             <CardDescription>
-              Deposit USDC to mint yield-bearing lvUSDC shares or burn lvUSDC to
-              redeem principal plus accrued factoring yield.
+              Deposit LVTEST to mint yield-bearing senior shares or burn senior
+              shares to redeem principal plus accrued factoring yield.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -195,11 +195,11 @@ export default function InvestorPage() {
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="deposit">
                   <ArrowDownLeft className="mr-1.5 h-4 w-4" />
-                  Deposit USDC
+                  Deposit LVTEST
                 </TabsTrigger>
                 <TabsTrigger value="withdraw">
                   <ArrowUpRight className="mr-1.5 h-4 w-4" />
-                  Withdraw / Redeem lvUSDC
+                  Withdraw / Redeem senior shares
                 </TabsTrigger>
               </TabsList>
 
@@ -216,7 +216,7 @@ export default function InvestorPage() {
                         htmlFor="deposit-usdc-input"
                         className="font-medium text-slate-300"
                       >
-                        Deposit Amount (USDC)
+                        Deposit Amount (LVTEST)
                       </label>
                       <button
                         type="button"
@@ -243,15 +243,16 @@ export default function InvestorPage() {
                         Current Share Index
                       </span>
                       <span className="font-mono text-slate-200">
-                        1 lvUSDC = {poolMetrics.sharePriceUsdc.toFixed(4)} USDC
+                        1 senior share = {poolMetrics.sharePriceUsdc.toFixed(4)}{" "}
+                        LVTEST
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">
-                        lvUSDC Shares to be Minted
+                        Senior shares to mint
                       </span>
                       <span className="font-mono font-semibold text-emerald-400">
-                        {previewMintedShares.toLocaleString()} lvUSDC
+                        {previewMintedShares.toLocaleString()} senior shares
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -270,7 +271,7 @@ export default function InvestorPage() {
                     <Landmark className="h-4 w-4" />
                     {isSigning
                       ? "Signing Soroban Deposit..."
-                      : `Deposit ${formatUSDC(parsedDeposit)} & Mint lvUSDC`}
+                      : `Deposit ${formatUSDC(parsedDeposit)} & Mint senior shares`}
                   </Button>
                 </form>
               </TabsContent>
@@ -289,7 +290,7 @@ export default function InvestorPage() {
                         htmlFor="withdraw-shares-input"
                         className="font-medium text-slate-300"
                       >
-                        Redeem Shares Amount (lvUSDC)
+                        Senior shares to redeem
                       </label>
                       <button
                         type="button"
@@ -298,7 +299,7 @@ export default function InvestorPage() {
                         }
                         className="text-sky-400 hover:underline font-mono"
                       >
-                        Max: {lpSharesBalance.toLocaleString()} lvUSDC
+                        Max: {lpSharesBalance.toLocaleString()} senior shares
                       </button>
                     </div>
                     <Input
@@ -316,12 +317,13 @@ export default function InvestorPage() {
                     <div className="flex justify-between">
                       <span className="text-slate-400">Redemption Rate</span>
                       <span className="font-mono text-slate-200">
-                        1 lvUSDC = {poolMetrics.sharePriceUsdc.toFixed(4)} USDC
+                        1 senior share = {poolMetrics.sharePriceUsdc.toFixed(4)}{" "}
+                        LVTEST
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">
-                        Total USDC to Receive
+                        Total LVTEST to Receive
                       </span>
                       <span className="font-mono font-semibold text-emerald-400">
                         {formatUSDC(previewRedeemedUsdc)}
@@ -338,7 +340,7 @@ export default function InvestorPage() {
                     <ArrowUpRight className="h-4 w-4" />
                     {isSigning
                       ? "Signing Soroban Withdrawal..."
-                      : `Burn ${parsedWithdraw.toLocaleString()} lvUSDC for ${formatUSDC(
+                      : `Burn ${parsedWithdraw.toLocaleString()} senior shares for ${formatUSDC(
                           previewRedeemedUsdc,
                         )}`}
                   </Button>

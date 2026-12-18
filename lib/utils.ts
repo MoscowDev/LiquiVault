@@ -8,8 +8,8 @@ export function cn(...inputs: ClassValue[]) {
 export const STROOP_DECIMALS = 10_000_000;
 
 /**
- * Formats a USDC amount (in stroops or decimal units) as a currency string.
- * @param amount Amount in USDC decimal units (or stroops if `fromStroops` is true)
+ * Formats a demonstration token balance without implying a dollar value.
+ * @param amount Amount in LVTEST decimal units (or stroops if `fromStroops` is true)
  * @param fromStroops Whether the input is in 7-decimal stroops
  */
 export function formatUSDC(
@@ -23,15 +23,15 @@ export function formatUSDC(
         ? parseFloat(amount)
         : amount;
 
-  if (Number.isNaN(numericValue)) return "$0.00";
+  if (!Number.isFinite(numericValue)) return "Unavailable";
 
   const value = fromStroops ? numericValue / STROOP_DECIMALS : numericValue;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return (
+    new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 7,
+    }).format(value) + " LVTEST"
+  );
 }
 
 /**

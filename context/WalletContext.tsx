@@ -69,7 +69,7 @@ export interface WalletContextType {
   invoices: UIInvoice[];
   transactions: UIProtocolTransaction[];
   poolMetrics: UIPoolMetrics;
-  quotes: Record<number, DiscountQuote>;
+  quotes: Record<string, DiscountQuote>;
   dataStatus: string;
   isSigning: boolean;
   lastNotification: string | null;
@@ -78,8 +78,11 @@ export interface WalletContextType {
   connectWallet: () => Promise<void>;
   disconnectWallet: () => void;
   mintInvoice: (input: MintInvoiceInput) => Promise<UIInvoice>;
-  factorInvoice: (invoiceId: number) => Promise<void>;
-  settleInvoice: (invoiceId: number) => Promise<void>;
+  factorInvoice: (invoiceId: string) => Promise<void>;
+  settleInvoice: (
+    invoiceId: string | bigint,
+    faceValue?: bigint,
+  ) => Promise<void>;
   disputeInvoice: (id: bigint, action: DisputeAction) => Promise<void>;
   respondInvoice: (id: bigint, accept: boolean) => Promise<void>;
   verifyInvoice: (invoiceId: bigint, tier: RiskTier) => Promise<void>;
@@ -121,7 +124,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<UIProtocolTransaction[]>([]);
   const [poolMetrics, setPoolMetrics] =
     useState<UIPoolMetrics>(INITIAL_POOL_METRICS);
-  const [quotes, setQuotes] = useState<Record<number, DiscountQuote>>({});
+  const [quotes, setQuotes] = useState<Record<string, DiscountQuote>>({});
   const [isSigning, setIsSigning] = useState(false);
   const [notification, setNotification] = useState<{
     message: string | null;
@@ -218,7 +221,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         const records = await Promise.all(
           ids.map((id) => readInvoice(sdk, id)),
         );
-        const nextQuotes: Record<number, DiscountQuote> = {};
+        const nextQuotes: Record<string, DiscountQuote> = {};
         await Promise.all(
           records
             .filter(
@@ -227,7 +230,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                 r.maturityTimestamp > Date.now() / 1000,
             )
             .map(async (r) => {
-              nextQuotes[Number(r.invoiceId)] = quoteForUI(
+              nextQuotes[String(r.invoiceId)] = quoteForUI(
                 await sdk.factoringEscrow.previewFactoringQuote(r.invoiceId),
                 pool.reserveFactorBps,
               );
@@ -237,7 +240,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         setQuotes(nextQuotes);
         setInvoices(
           records.map((r) => ({
-            id: Number(r.invoiceId),
+            id: String(r.invoiceId),
             invoiceRef: r.invoiceNumber,
             merchantAddress: r.merchant,
             debtorName: r.debtor,
@@ -371,7 +374,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     type: UIProtocolTransaction["type"],
     amount: number,
     call: () => Promise<TransactionResult<T>>,
-    invoiceId?: number,
+    invoiceId?: number | string,
   ) {
     if (busy.current) throw new Error("Wait for the current wallet operation");
     const currentSession = session.current;
@@ -441,7 +444,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       ),
     );
     return {
-      id: Number(result.returnValue),
+      id: String(result.returnValue),
       invoiceRef: input.invoiceRef,
       merchantAddress: merchant,
       debtorName: input.debtorName,
@@ -454,7 +457,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       txHash: result.txHash,
     };
   }
-  const factorInvoice = async (id: number) => {
+  const factorInvoice = async (id: string) => {
     await execute(
       "FACTOR_INVOICE",
       quotes[id]?.netPayoutUsdc ?? 0,
@@ -463,13 +466,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       id,
     );
   };
-  const settleInvoice = async (id: number) => {
+  const settleInvoice = async (id: string | bigint, faceValue?: bigint) => {
     await execute(
       "SETTLE_ESCROW",
-      invoices.find((i) => i.id === id)?.amountUsdc ?? 0,
+      faceValue === undefined
+        ? (invoices.find((i) => i.id === id)?.amountUsdc ?? 0)
+        : fromUnits(faceValue),
       () =>
         sdk.factoringEscrow.settleInvoice(requireAddress(), BigInt(id), sign),
-      id,
+      id.toString(),
     );
   };
   const disputeInvoice = async (id: bigint, action: DisputeAction) => {
@@ -477,7 +482,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       "reason" in action ? "OPEN_DISPUTE" : "RESOLVE_DISPUTE",
       0,
       () => submitDispute(sdk, requireAddress(), id, action, sign),
-      Number.isSafeInteger(Number(id)) ? Number(id) : undefined,
+      id.toString(),
     );
   };
   const respondInvoice = async (id: bigint, accept: boolean) => {
@@ -485,7 +490,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       "RESPOND_INVOICE",
       0,
       () => submitDecision(sdk, requireAddress(), id, accept, sign),
-      Number.isSafeInteger(Number(id)) ? Number(id) : undefined,
+      id.toString(),
     );
   };
   const verifyInvoice = async (id: bigint, tier: RiskTier) => {

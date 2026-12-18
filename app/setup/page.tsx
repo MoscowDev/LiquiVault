@@ -29,10 +29,12 @@ export default function SetupPage() {
           . XLM pays network fees; it is separate from LVTEST.
         </li>
         <li>
-          Obtain LVTEST from the deployment operator before attempting deposits
-          or repayment. There is currently no public LVTEST faucet. Share only
-          your public address. Alternatively, deploy your own isolated instance
-          using the contract deployment guide.
+          For issuer-backed LVTEST, confirm the issuer with the deployment
+          operator and add a trustline for that exact asset in your Testnet
+          wallet. Obtain LVTEST from the deployment operator before attempting
+          deposits or repayment. There is currently no public LVTEST faucet.
+          Share only your public address. Alternatively, deploy your own
+          isolated instance using the contract deployment guide.
         </li>
         <li>
           <Link className="underline" href="/investor">
@@ -58,9 +60,10 @@ export default function SetupPage() {
         </li>
         <li>
           After verifier approval, factor the invoice and inspect the confirmed
-          transaction hash. Repayment requires the full face amount of LVTEST;
-          the borrower receives less than face value and must obtain the
-          difference separately.
+          transaction hash. The merchant receives a discounted advance. To
+          repay, connect the debtor wallet, open the debtor inbox and select{" "}
+          <strong>Repay in full</strong>. The payer needs the entire face amount
+          in LVTEST. Check the payment history after confirmation.
         </li>
         <li>
           After the lock expires, check withdrawal eligibility. Idle liquidity,

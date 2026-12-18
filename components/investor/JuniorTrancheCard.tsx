@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 /**
- * Junior (first-loss) tranche: higher yield share, absorbs defaults before senior lvUSDC holders.
+ * Junior (first-loss) tranche: higher yield share, absorbs defaults before senior shareholders.
  */
 export default function JuniorTrancheCard() {
   const {
@@ -56,9 +56,9 @@ export default function JuniorTrancheCard() {
           </Badge>
         </CardTitle>
         <CardDescription>
-          Junior capital absorbs invoice defaults before senior lvUSDC holders
-          and earns a configured allocation of yield, capped by its share of
-          pool capital. You can lose your deposit.
+          Junior capital absorbs invoice defaults before senior shareholders and
+          earns a configured allocation of yield, capped by its share of pool
+          capital. You can lose your deposit.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -72,7 +72,7 @@ export default function JuniorTrancheCard() {
           <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
             <p className="text-xs text-slate-400">Your Junior Shares</p>
             <p className="font-mono text-amber-400">
-              {juniorSharesBalance.toLocaleString()} jUSDC
+              {juniorSharesBalance.toLocaleString()} junior shares
             </p>
             <p className="text-xs text-slate-500">
               Principal: {formatUSDC(juniorDepositedUsdc)}
@@ -101,7 +101,7 @@ export default function JuniorTrancheCard() {
               htmlFor="junior-deposit-input"
               className="text-xs font-medium text-slate-300"
             >
-              Junior Deposit (USDC) - Max: {formatUSDC(usdcBalance)}
+              Junior Deposit (LVTEST) - Max: {formatUSDC(usdcBalance)}
             </label>
             <Input
               id="junior-deposit-input"
@@ -131,7 +131,7 @@ export default function JuniorTrancheCard() {
               htmlFor="junior-withdraw-input"
               className="text-xs font-medium text-slate-300"
             >
-              Redeem Junior Shares (jUSDC)
+              Junior shares to redeem
             </label>
             <Input
               id="junior-withdraw-input"
@@ -159,7 +159,7 @@ export default function JuniorTrancheCard() {
               disabled={isSigning || !withdrawCheck.allowed}
               className="w-full"
             >
-              Redeem {parsedWithdraw.toLocaleString()} jUSDC
+              Redeem {parsedWithdraw.toLocaleString()} junior shares
             </Button>
           </form>
         </div>

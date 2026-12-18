@@ -67,7 +67,7 @@ export default function HomePage() {
             <Link href="/investor">
               <Button variant="outline" size="lg" className="gap-2">
                 <Landmark className="h-4 w-4 text-emerald-400" />
-                Provide USDC Liquidity ({"Unavailable"} APY)
+                Provide LVTEST liquidity
               </Button>
             </Link>
             <Link href="/dashboard">
@@ -107,10 +107,10 @@ export default function HomePage() {
           </div>
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              lvUSDC Share Index
+              Senior share price
             </p>
             <p className="mt-1 text-2xl font-bold font-mono text-white">
-              {poolMetrics.sharePriceUsdc.toFixed(4)} USDC
+              {poolMetrics.sharePriceUsdc.toFixed(4)} LVTEST
             </p>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function HomePage() {
             <CardTitle>2. Liquidity Pool Vault</CardTitle>
             <CardDescription>
               Algorithmic time-to-maturity discount engine and yield-bearing
-              lvUSDC LP share accounting.
+              senior share accounting.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -162,7 +162,7 @@ export default function HomePage() {
               href="/investor"
               className="inline-flex items-center text-sm font-medium text-sky-400 hover:text-sky-300"
             >
-              Deposit USDC & Earn Yield{" "}
+              Deposit LVTEST & Earn Yield{" "}
               <ArrowRight className="ml-1.5 h-4 w-4" />
             </Link>
           </CardContent>

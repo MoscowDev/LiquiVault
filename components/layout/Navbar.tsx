@@ -97,7 +97,7 @@ export function Navbar() {
           {isConnected && publicKey ? (
             <div className="flex items-center space-x-2">
               <div className="hidden xl:flex flex-col items-end px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs">
-                <span className="text-slate-400">Wallet USDC</span>
+                <span className="text-slate-400">Wallet LVTEST</span>
                 <span className="font-mono font-semibold text-emerald-400">
                   {formatUSDC(usdcBalance)}
                 </span>

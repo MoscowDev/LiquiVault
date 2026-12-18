@@ -133,7 +133,7 @@ export default function MerchantPage() {
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Mint B2B trade invoices for independent verification on Soroban and
-            factor them for instant discounted USDC liquidity.
+            factor them for instant discounted LVTEST liquidity.
           </p>
         </div>
         <Badge variant="default" className="self-start sm:self-auto py-1 px-3">
@@ -214,7 +214,7 @@ export default function MerchantPage() {
                 htmlFor="invoice-amount"
                 className="text-xs font-medium text-slate-300"
               >
-                Face Value Amount (USDC)
+                Face Value Amount (LVTEST)
               </label>
               <Input
                 id="invoice-amount"
@@ -327,7 +327,7 @@ export default function MerchantPage() {
           <CardTitle>Tokenized Trade Receivables Registry</CardTitle>
           <CardDescription>
             Select any verified invoice to preview its live algorithmic discount
-            quote and execute atomic USDC factoring.
+            quote and execute atomic LVTEST factoring.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -445,7 +445,7 @@ export default function MerchantPage() {
         </CardContent>
       </Card>
 
-      {/* Instant USDC Factoring Quote Modal */}
+      {/* Instant LVTEST Factoring Quote Modal */}
       <Dialog
         open={Boolean(selectedInvoice)}
         onOpenChange={(open) => {
@@ -457,7 +457,7 @@ export default function MerchantPage() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Calculator className="h-5 w-5 text-emerald-400" />
-                Atomic USDC Factoring Quote — Invoice #{selectedInvoice.id}
+                Atomic LVTEST Factoring Quote — Invoice #{selectedInvoice.id}
               </DialogTitle>
               <DialogDescription>
                 FactoringEscrow contract calculates time-weighted discount based
@@ -503,7 +503,7 @@ export default function MerchantPage() {
               </div>
               <div className="border-t border-slate-800 pt-3 flex justify-between items-center">
                 <span className="font-semibold text-slate-200">
-                  Net Instant USDC Payout
+                  Net Instant LVTEST Payout
                 </span>
                 <span className="text-xl font-mono font-bold text-emerald-400">
                   {formatUSDC(activeQuote.netPayoutUsdc)}
@@ -525,7 +525,7 @@ export default function MerchantPage() {
                 <Zap className="h-4 w-4" />
                 {isSigning
                   ? "Signing with Freighter..."
-                  : "Sign & Receive Instant USDC"}
+                  : "Sign & Receive Instant LVTEST"}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </DialogFooter>

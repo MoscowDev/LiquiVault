@@ -4,6 +4,7 @@ import { useWallet } from "@/context/WalletContext";
 import { createSDK, STELLAR_CONFIG } from "@/lib/sdk";
 import { reasons, debtorPage, type ReviewInvoice } from "@/lib/debtor";
 import { Button } from "@/components/ui/button";
+import type { EscrowRecord } from "@liquivault/sdk";
 
 const sdk = createSDK();
 export default function DebtorPage() {
@@ -116,6 +117,10 @@ function Inbox({ debtor }: { debtor: string }) {
               <p>Merchant / {row.merchant}</p>
               <p>Token / {row.currency}</p>
               <p>Document SHA-256 / {row.metadataHash}</p>
+              {known &&
+                ["Factored", "Settled", "Defaulted"].includes(row.status) && (
+                  <Repayment row={row} refresh={() => load(offset)} />
+                )}
               {row.status === "Issued" && (
                 <div className="flex flex-wrap items-center gap-3">
                   {known ? (
@@ -190,5 +195,83 @@ function Inbox({ debtor }: { debtor: string }) {
         })
       )}
     </>
+  );
+}
+
+function Repayment({
+  row,
+  refresh,
+}: {
+  row: ReviewInvoice;
+  refresh: () => void;
+}) {
+  const { settleInvoice, isSigning } = useWallet();
+  const [record, setRecord] = useState<EscrowRecord | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    sdk.factoringEscrow
+      .getEscrowRecord(row.invoiceId)
+      .then((entry) => {
+        if (!active) return;
+        const expected = row.status === "Factored" ? "Active" : row.status;
+        if (
+          entry.invoiceId !== row.invoiceId ||
+          entry.merchant !== row.merchant ||
+          entry.debtor !== row.debtor ||
+          entry.faceValue !== row.faceValue ||
+          entry.status !== expected
+        ) {
+          setFailed(true);
+          return;
+        }
+        setRecord(entry);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [row]);
+  if (failed)
+    return (
+      <p role="alert">
+        Could not confirm the escrow details. Refresh before paying.
+      </p>
+    );
+  if (!record) return <p>Checking escrow…</p>;
+  return (
+    <div className="space-y-2 border-t border-slate-700 pt-3">
+      <h3 className="font-semibold">Payment history</h3>
+      <p>Financed on {new Date(record.factoredAt * 1000).toUTCString()}</p>
+      {record.status === "Settled" && (
+        <p>Paid in full on {new Date(record.settledAt * 1000).toUTCString()}</p>
+      )}
+      {record.status === "Defaulted" && (
+        <p>Default recorded. Repayment is closed.</p>
+      )}
+      {record.status === "Active" && (
+        <>
+          <p>
+            Repayment transfers the full invoice amount shown above from your
+            connected wallet.
+          </p>
+          <Button
+            disabled={isSigning}
+            onClick={async () => {
+              try {
+                await settleInvoice(row.invoiceId, row.faceValue);
+                refresh();
+              } catch {
+                // The wallet reports rejected signatures and unknown outcomes.
+              }
+            }}
+          >
+            Repay in full
+          </Button>
+        </>
+      )}
+    </div>
   );
 }

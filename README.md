@@ -62,3 +62,5 @@ The [manual wallet walkthrough](https://github.com/MoscowDev/LiquiVault/blob/mai
 [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Architecture](https://github.com/MoscowDev/LiquiVault/blob/main/docs/architecture.md)
 
 In /debtor, an acknowledged or verified invoice can be disputed before financing. Only a public reason category goes on-chain. Review the invoice ID in /verifier with a separate authorized account. Return it for fresh consent or permanently cancel it. This requires the updated registry and escrow.
+
+For a factored invoice, the debtor inbox checks the escrow ID, merchant, debtor, face value and state against the invoice before offering full repayment. The payment history uses on-chain financing and settlement times. The payer needs the full LVTEST face value and XLM for fees. A default closes repayment. After an interrupted submission, inspect the transaction hash before retrying.

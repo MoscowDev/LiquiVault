@@ -10,14 +10,68 @@ const wallet = vi.hoisted(() => ({
   disputeInvoice: vi.fn(),
   isSigning: false,
   respondInvoice: vi.fn(),
+  settleInvoice: vi.fn(),
 }));
 vi.mock("@/context/WalletContext", () => ({ useWallet: () => wallet }));
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   wallet.respondInvoice.mockReset();
+  wallet.settleInvoice.mockReset();
   wallet.disputeInvoice.mockReset();
 });
+it.each(["paid", "mismatch", "declined"])(
+  "checks escrow before repayment (%s)",
+  async (outcome) => {
+    const sdk = createSDK();
+    const invoiceId = 2n ** 60n;
+    const row = {
+      invoiceId,
+      debtor: wallet.publicKey,
+      merchant: "GMERCHANT",
+      currency: STELLAR_CONFIG.contracts.usdcToken,
+      faceValue: 123000000n,
+      maturityTimestamp: 2000000000,
+      status: "Factored",
+    };
+    vi.spyOn(
+      Object.getPrototypeOf(sdk.rpc),
+      "simulateViewCall",
+    ).mockResolvedValue([invoiceId]);
+    vi.spyOn(Object.getPrototypeOf(sdk.invoiceRegistry), "getInvoice")
+      .mockResolvedValueOnce(row)
+      .mockResolvedValue({ ...row, status: "Settled" });
+    const escrow = { ...row, status: "Active", factoredAt: 1700000000 };
+    vi.spyOn(Object.getPrototypeOf(sdk.factoringEscrow), "getEscrowRecord")
+      .mockResolvedValueOnce({
+        ...escrow,
+        faceValue: outcome === "mismatch" ? 1n : row.faceValue,
+      })
+      .mockResolvedValue({
+        ...escrow,
+        status: "Settled",
+        settledAt: 1800000000,
+      });
+    if (outcome === "declined")
+      wallet.settleInvoice.mockRejectedValue(new Error("Rejected"));
+    render(<DebtorPage />);
+    if (outcome === "mismatch") {
+      await screen.findByRole("alert");
+      expect(screen.queryByText("Repay in full")).toBeNull();
+      expect(wallet.settleInvoice).not.toHaveBeenCalled();
+      return;
+    }
+    fireEvent.click(await screen.findByText("Repay in full"));
+    expect(wallet.settleInvoice).toHaveBeenCalledWith(invoiceId, row.faceValue);
+    if (outcome === "declined") {
+      await screen.findByText("Repay in full");
+      expect(screen.queryByText(/Paid in full/)).toBeNull();
+      return;
+    }
+    await screen.findByText(/Paid in full/);
+    expect(screen.queryByText("Repay in full")).toBeNull();
+  },
+);
 it("recovers appended statuses on the pinned SDK", async () => {
   const sdk = createSDK();
   vi.spyOn(sdk.invoiceRegistry, "getInvoice").mockResolvedValue({

@@ -312,7 +312,11 @@ it("converts positive token units and rejects invalid input", () => {
   expect(toUnits(1.25)).toBe(12500000n);
   expect(() => toUnits(NaN)).toThrow();
   expect(() => toUnits(-1)).toThrow();
-  expect(formatUSDC(10000000n, true)).toBe("$1.00");
+  expect(formatUSDC(10000000n, true)).toBe("1.00 LVTEST");
+  expect(formatUSDC(1n, true)).toBe("0.0000001 LVTEST");
+  expect(formatUSDC(NaN)).toBe("Unavailable");
+  expect(() => toUnits(0.00000001)).toThrow();
+  expect(() => toUnits(1.00000009)).toThrow();
 });
 it("caps junior yield by capital and enforces first-loss coverage", () => {
   expect(splitTrancheYield(1800, 20000, 3000, 60000)).toEqual({

@@ -16,7 +16,8 @@ export function toUnits(amount: number): bigint {
   if (
     !Number.isFinite(amount) ||
     amount <= 0 ||
-    !Number.isSafeInteger(Math.round(amount * 10_000_000))
+    !Number.isSafeInteger(Math.round(amount * 10_000_000)) ||
+    Math.round(amount * 10_000_000) / 10_000_000 !== amount
   )
     throw new Error("Enter a positive amount within the supported precision");
   return BigInt(Math.round(amount * 10_000_000));
@@ -68,7 +69,7 @@ export type InvoiceStatus =
   | "Defaulted";
 
 export interface UIInvoice {
-  id: number;
+  id: string;
   invoiceRef: string;
   merchantAddress: string;
   debtorName: string;
@@ -96,7 +97,7 @@ export interface UIProtocolTransaction {
     | "SETTLE_ESCROW"
     | "LP_DEPOSIT"
     | "LP_WITHDRAW";
-  invoiceId?: number;
+  invoiceId?: number | string;
   actor: string;
   amountUsdc: number;
   timestamp: string;

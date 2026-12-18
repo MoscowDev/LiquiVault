@@ -242,7 +242,9 @@ for (const mode of [
     await expect(
       page.getByText("Freighter connected", { exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Deposit Amount (USDC)", { exact: true }).fill("100");
+    await page
+      .getByLabel("Deposit Amount (LVTEST)", { exact: true })
+      .fill("100");
     await page
       .locator("form")
       .filter({ has: page.locator("#deposit-usdc-input") })
