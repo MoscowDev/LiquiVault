@@ -7,13 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-function fixture(t) {
+function fixture(t, { includeSessions = false } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'liquivault-gates-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   mkdirSync(join(directory, 'scripts'));
   cpSync(join(root, 'scripts/check-appeal-gates.mjs'), join(directory, 'scripts/check-appeal-gates.mjs'));
   cpSync(join(root, 'docs/gates'), join(directory, 'docs/gates'), { recursive: true });
-  return {
+  const files = {
     run: (...args) => spawnSync(process.execPath, [join(directory, 'scripts/check-appeal-gates.mjs'), ...args], { encoding: 'utf8', windowsHide: true, timeout: 30000 }),
     change: (file, update) => {
       const path = join(directory, 'docs/gates', file);
@@ -22,7 +22,16 @@ function fixture(t) {
       writeFileSync(path, JSON.stringify(data));
     },
   };
+  // Keep missing-evidence scenarios independent of newly recorded sessions.
+  if (!includeSessions) files.change('status.json', status => { status.independentSessions = []; });
+  return files;
 }
+
+test('the recorded independent session satisfies the structural checks', t => {
+  const result = fixture(t, { includeSessions: true }).run('--require-complete');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).pending, []);
+});
 
 test('valid local receipts report outstanding human evidence', t => {
   const result = fixture(t).run();

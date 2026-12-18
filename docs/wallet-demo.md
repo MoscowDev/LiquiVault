@@ -49,7 +49,15 @@ stellar --config-dir .stellar/proofs/<run-id>/config contract invoke \
   verify_invoice --caller <VERIFIER_PUBLIC_KEY> --invoice_id <ID> --risk_tier 1
 ```
 
-Wait for the next snapshot, preview the contract quote and factor the verified invoice. The pool needs enough idle liquidity. The connected payer must hold the full face value to repay; it need not be the invoice's named debtor. Approve repayment and confirm that the invoice is Settled and the deployed advance is removed.
+Wait for the next snapshot, preview the contract quote and factor the verified invoice. The pool needs enough idle liquidity.
+
+### Repay a financed invoice
+
+1. Connect the named debtor wallet, open `/debtor` and refresh. Match the invoice ID, merchant, token and face amount to the invoice. The payment history should show when financing occurred.
+2. For a 1,000 LVTEST invoice, the payer needs 1,000 LVTEST plus XLM for fees. The merchant's discounted advance does not reduce the repayment amount. Choose **Repay in full** and inspect the transaction before signing. The contract also allows a different payer, including the merchant.
+3. After confirmation, refresh and check for **Settled**, the payment time and the absence of another repayment action. The pool's deployed capital should fall by the advance. A disputed invoice has no funded escrow to repay. A defaulted invoice is closed.
+
+The inbox reads the current escrow record. To identify the payer, inspect the escrow's `settled` event in the confirmed transaction. A missing or inconsistent escrow record disables payment in the inbox.
 
 ## Check failure behavior
 
