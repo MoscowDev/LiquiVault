@@ -27,7 +27,11 @@ Follow the [frontend setup](https://github.com/MoscowDev/liquivault-frontend#rea
 
 For a small demonstration, change the form's sample amount to 1,000 test tokens, deposit into either tranche and approve the prepared transaction. Wait for a confirmed ledger and refreshed balance. The full position in that tranche is now locked for 24 hours; topping up resets that lock. Do not treat an arithmetic withdrawal preview as authorization.
 
-Mint a 1,000-test-token invoice with a distinct debtor account, future maturity, reference and metadata hash. Replace any larger sample amount in the form. The result must be **Issued**. The verifier/admin must inspect the underlying test data and approve separately; minting does not perform automatic verification.
+Mint a 1,000-test-token invoice with a distinct debtor account, future maturity and reference. Select a synthetic invoice file to compute its SHA-256 digest locally or paste the 64-character hexadecimal digest. Replace any larger sample amount in the form. The result must be **Issued**. The verifier/admin must inspect the underlying test data and approve separately after debtor acceptance.
+
+**Duplicate registration.** On a fresh deployment of the updated registry, repeat the mint with the same merchant and file. Even with a different reference, expect `DuplicateDocument` (registry error 12) and no second invoice. If the first attempt timed out, check its transaction hash on Testnet and locate the original invoice before retrying.
+
+The registry checks the exact digest per merchant. Another merchant can submit the same digest, and re-exporting a file can change its digest even when the invoice looks identical. Earlier records have no automatic backfill. Verifiers still need to check whether the underlying receivable has already been submitted or financed.
 
 On a fresh deployment of the updated contracts, reconnect with the named debtor wallet and visit /debtor. Check the document digest, amount, currency, merchant and maturity before accepting. Verify that the status becomes **Acknowledged**. Use a second synthetic document to test rejection. A rejected invoice must remain ineligible for verification and financing. Older hosted builds and receipts predate these checks.
 
