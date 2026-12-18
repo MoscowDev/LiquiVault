@@ -272,6 +272,15 @@ fn debtor_decision_is_authorized_final_and_required() {
     c.respond_invoice(&debtor, &next, &true);
     assert_eq!(c.get_status_code(&next), 5);
     assert_eq!(
+        c.try_respond_invoice(&merchant, &next, &false),
+        Err(Ok(Unauthorized))
+    );
+    assert_eq!(
+        c.try_respond_invoice(&debtor, &next, &false),
+        Err(Ok(InvalidStatusTransition))
+    );
+    assert_eq!(c.get_invoice(&next).status, InvoiceStatus::Acknowledged);
+    assert_eq!(
         c.try_respond_invoice(&debtor, &next, &true),
         Err(Ok(InvalidStatusTransition))
     );
