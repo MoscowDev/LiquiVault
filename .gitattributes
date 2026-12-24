@@ -1,0 +1,2 @@
+# Soroban writes ledger snapshots with LF on every platform.
+contracts/**/test_snapshots/**/*.json text eol=lf

@@ -72,11 +72,33 @@ fn test_end_to_end_factoring_and_settlement() {
     assert!(escrow_client
         .try_factor_invoice(&merchant, &invoice_id)
         .is_err());
+    assert_eq!(
+        registry_client.get_invoice(&invoice_id).status,
+        InvoiceStatus::Issued
+    );
+    assert!(registry_client
+        .try_verify_invoice(&verifier, &invoice_id, &RiskTier::TierB)
+        .is_err());
     registry_client.respond_invoice(&debtor, &invoice_id, &true);
+    for caller in [&merchant, &debtor, &lp_provider] {
+        assert!(registry_client
+            .try_verify_invoice(caller, &invoice_id, &RiskTier::TierA)
+            .is_err());
+    }
+    assert_eq!(
+        registry_client.get_invoice(&invoice_id).status,
+        InvoiceStatus::Acknowledged
+    );
     assert!(escrow_client
         .try_factor_invoice(&merchant, &invoice_id)
         .is_err());
     registry_client.verify_invoice(&verifier, &invoice_id, &RiskTier::TierB);
+    assert!(registry_client
+        .try_verify_invoice(&verifier, &invoice_id, &RiskTier::TierA)
+        .is_err());
+    let verified = registry_client.get_invoice(&invoice_id);
+    assert_eq!(verified.status, InvoiceStatus::Verified);
+    assert_eq!(verified.risk_tier, RiskTier::TierB);
 
     let quote = escrow_client.factor_invoice(&merchant, &invoice_id);
     assert_eq!(quote.time_discount_amount, 2_000_0000000);
@@ -99,6 +121,13 @@ fn test_end_to_end_factoring_and_settlement() {
 
     let escrow_rec = escrow_client.get_escrow_record(&invoice_id);
     assert_eq!(escrow_rec.status, EscrowStatus::Settled);
+    assert_eq!(
+        registry_client.get_invoice(&invoice_id).status,
+        InvoiceStatus::Settled
+    );
+    assert!(escrow_client
+        .try_settle_invoice(&debtor, &invoice_id)
+        .is_err());
 
     let redeemed = pool_client.withdraw(&lp_provider, &250_000_0000000);
     assert_eq!(redeemed, 252_250_0000000);

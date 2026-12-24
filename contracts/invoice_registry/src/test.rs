@@ -39,6 +39,47 @@ fn setup_env() -> (
 }
 
 #[test]
+fn archived_invoice_recovers_without_reissuing_or_losing_consent() {
+    use crate::types::DataKey;
+    use soroban_sdk::testutils::storage::Persistent;
+    use soroban_sdk::Val;
+
+    let (env, client, _, verifier, _, merchant, debtor, currency) = setup_env();
+    let hash = BytesN::from_array(&env, &[17; 32]);
+    let id = client.mint_invoice(
+        &merchant,
+        &debtor,
+        &currency,
+        &50_000_000,
+        &1_705_184_000,
+        &hash,
+        &String::from_str(&env, "ARCHIVE-1"),
+        &RiskTier::TierB,
+    );
+    client.respond_invoice(&debtor, &id, &true);
+    let original = client.get_invoice(&id);
+    let key = DataKey::Invoice(id);
+    // Model the host restoring the exact ledger value. SDK 21's test
+    // environment does not execute a network RestoreFootprint transaction.
+    let archived: Val = env.as_contract(&client.address, || {
+        let store = env.storage().persistent();
+        let value = store.get(&key).unwrap();
+        store.remove(&key);
+        value
+    });
+    assert!(client.try_get_invoice(&id).is_err());
+    env.as_contract(&client.address, || {
+        env.storage().persistent().set(&key, &archived);
+    });
+    assert_eq!(client.get_invoice(&id), original);
+    env.as_contract(&client.address, || {
+        assert!(env.storage().persistent().get_ttl(&key) >= crate::PERSISTENT_BUMP_AMOUNT);
+    });
+    client.verify_invoice(&verifier, &id, &RiskTier::TierA);
+    assert_eq!(client.get_invoice(&id).status, InvoiceStatus::Verified);
+}
+
+#[test]
 fn test_mint_and_verify_invoice_lifecycle() {
     let (env, client, _admin, verifier, escrow, merchant, debtor, currency) = setup_env();
 
