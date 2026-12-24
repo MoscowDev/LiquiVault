@@ -28,13 +28,27 @@ export default function SetupPage() {
           </a>
           . XLM pays network fees; it is separate from LVTEST.
         </li>
-        <li>
-          For issuer-backed LVTEST, confirm the issuer with the deployment
-          operator and add a trustline for that exact asset in your Testnet
-          wallet. Obtain LVTEST from the deployment operator before attempting
-          deposits or repayment. There is currently no public LVTEST faucet.
-          Share only your public address. Alternatively, deploy your own
-          isolated instance using the contract deployment guide.
+        <li id="trustline">
+          <strong>Missing LVTEST trustline?</strong> In Freighter on Testnet,
+          open the account you will use, choose to add a custom asset and enter
+          LVTEST. Confirm the issuer with the deployment operator.
+          {STELLAR_CONFIG.network.toUpperCase() === "TESTNET" &&
+            STELLAR_CONFIG.contracts.usdcToken ===
+              "CC43CHMG22M22GZXMOP37252ZJGXMBDGV575X3SO5EQKVSB5WNP2N3MC" && (
+              <span className="block">
+                Expected Testnet issuer{" "}
+                <code className="break-all">
+                  GCW7P2SWHLMTSQM3BGBB4NO7RPC2FJPQIBKGUL373WMYU3GZU4WJB2U7
+                </code>
+              </span>
+            )}
+          Review the changeTrust operation and issuer before signing. Keep
+          enough XLM for the account reserve and fees. Refresh the wallet and
+          check that LVTEST appears. A zero balance means you still need tokens.
+          Obtain LVTEST from the deployment operator before attempting deposits
+          or repayment. There is currently no public LVTEST faucet. Share only
+          your public address. Alternatively, deploy your own isolated instance
+          using the contract deployment guide.
         </li>
         <li>
           <Link className="underline" href="/investor">

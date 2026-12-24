@@ -33,6 +33,19 @@ export function describeTransactionFailure(
       lookupUrl: explorerTransactionUrl(error.txHash, network),
     };
   if (
+    network.toLowerCase() === "testnet" &&
+    error.stage === "simulation" &&
+    /missing trustline|no trustline|trustline (?:is )?(?:missing|not found)|trustlineentryismissing/i.test(
+      error.message,
+    )
+  )
+    return {
+      message:
+        "A token trustline is missing. Check the sending and receiving accounts. Open Setup → Missing LVTEST trustline? to verify the issuer before retrying.",
+      tone: "error",
+      lookupUrl: null,
+    };
+  if (
     action === "MINT_INVOICE" &&
     error.stage === "simulation" &&
     error.contractCode === 12

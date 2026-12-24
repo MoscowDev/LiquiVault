@@ -96,6 +96,7 @@ function Probe() {
       <span>{wallet.lastNotification}</span>
       <span data-testid="tone">{wallet.notificationTone}</span>
       <span data-testid="lookup">{wallet.notificationLookupUrl ?? ""}</span>
+      <span data-testid="signing">{String(wallet.isSigning)}</span>
       <span data-testid="activity">
         {wallet.transactions.map((t) => t.txHash).join(",")}
       </span>
@@ -119,6 +120,40 @@ afterEach(() => {
   fake.write = null;
 });
 describe("real wallet state", () => {
+  it.each(["signing", "simulation", "submission"] as const)(
+    "recovers from a definite %s failure after reconnecting",
+    async (stage) => {
+      fake.installed = true;
+      fake.failWith = new LiquiVaultTransactionError(
+        stage,
+        stage === "signing" ? "User rejected signature" : "Request rejected",
+      );
+      render(
+        <WalletProvider>
+          <Probe />
+        </WalletProvider>,
+      );
+      fireEvent.click(screen.getByText("Connect"));
+      await screen.findByText("Connected");
+      fireEvent.click(screen.getByText("Deposit"));
+      await screen.findByText(new RegExp("Transaction failed during " + stage));
+      expect(screen.getByTestId("signing").textContent).toBe("false");
+      expect(screen.getByTestId("activity").textContent).toBe("");
+      expect(fake.confirmed).toBe(false);
+      fireEvent.click(screen.getByText("Disconnect"));
+      await screen.findByText("Disconnected");
+      expect(screen.queryByText(/Transaction failed/)).toBeNull();
+      fake.failWith = null;
+      fireEvent.click(screen.getByText("Connect"));
+      await screen.findByText("Connected");
+      fireEvent.click(screen.getByText("Deposit"));
+      await screen.findByText("real-confirmed-hash");
+      expect(screen.getByTestId("activity").textContent).toBe(
+        "real-confirmed-hash",
+      );
+      expect(screen.getByTestId("signing").textContent).toBe("false");
+    },
+  );
   it("explains a typed contract error without recording activity", async () => {
     fake.installed = true;
     fake.failWith = new LiquiVaultTransactionError(
@@ -357,6 +392,17 @@ it("hashes identical file bytes consistently and clears a stale digest on file f
   fireEvent.change(picker, { target: { files: [{ size: 0 }] } });
   expect(digest.value).toBe("");
   expect(screen.getByRole("alert").textContent).toMatch(/non-empty/);
+});
+
+it("guides Testnet users only for explicit missing trustline failures", () => {
+  const feedback = (message: string, network = "testnet") =>
+    describeTransactionFailure(
+      new LiquiVaultTransactionError("simulation", message),
+      network,
+    ).message;
+  expect(feedback("no trustline")).toContain("verify the issuer");
+  expect(feedback("insufficient balance")).not.toContain("issuer");
+  expect(feedback("no trustline", "public")).not.toContain("LVTEST");
 });
 
 it("only identifies code 12 as a duplicate for invoice registration", () => {
