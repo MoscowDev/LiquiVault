@@ -1,0 +1,537 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  FilePlus2,
+  Zap,
+  CheckCircle2,
+  ShieldCheck,
+  Calculator,
+  ArrowRight,
+  Clock,
+} from "lucide-react";
+import { useWallet } from "@/context/WalletContext";
+import { RiskTier, UIInvoice } from "@/lib/sdk";
+import {
+  formatAddress,
+  formatBps,
+  formatDate,
+  formatUSDC,
+  generateInvoiceMetadataHash,
+  getDaysToMaturity,
+} from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+export default function MerchantPage() {
+  const {
+    invoices,
+    mintInvoice,
+    factorInvoice,
+    settleInvoice,
+    isSigning,
+    quotes,
+  } = useWallet();
+
+  // Form state for minting a new RWA invoice
+  const [invoiceRef, setInvoiceRef] = useState("INV-2025-8904");
+  const [debtorName, setDebtorName] = useState("");
+  const [debtorAddress, setDebtorAddress] = useState("");
+  const [amountUsdc, setAmountUsdc] = useState("75000");
+  const [daysUntilMaturity, setDaysUntilMaturity] = useState("45");
+  const [riskTier, setRiskTier] = useState<RiskTier>("Tier A");
+  const [metadataHash, setMetadataHash] = useState("");
+
+  // Selected invoice for factoring modal
+  const [selectedInvoice, setSelectedInvoice] = useState<UIInvoice | null>(
+    null,
+  );
+
+  const [hashing, setHashing] = useState(false);
+  const [hashError, setHashError] = useState("");
+  const handleDocument = async (file: File) => {
+    setMetadataHash("");
+    setHashError("");
+    setHashing(true);
+    try {
+      if (!file.size) throw new Error("Choose a non-empty invoice document.");
+      if (file.size > 20 * 1024 * 1024)
+        throw new Error(
+          "For files over 20 MiB, paste the SHA-256 digest below.",
+        );
+      setMetadataHash(
+        await generateInvoiceMetadataHash(await file.arrayBuffer()),
+      );
+    } catch (error) {
+      setHashError(
+        error instanceof Error ? error.message : "Unable to read document.",
+      );
+    } finally {
+      setHashing(false);
+    }
+  };
+
+  const handleMintSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (hashing || isSigning) return;
+    const numericAmount = Number(amountUsdc);
+    const days = Number(daysUntilMaturity);
+    const maturityTimestamp = Math.floor(Date.now() / 1000) + days * 86400;
+
+    await mintInvoice({
+      invoiceRef,
+      debtorName,
+      debtorAddress,
+      amountUsdc: numericAmount,
+      maturityTimestamp,
+      riskTier,
+      metadataHash,
+    });
+
+    setInvoiceRef("");
+    setMetadataHash("");
+  };
+
+  const activeQuote = selectedInvoice ? quotes[selectedInvoice.id] : null;
+
+  const handleConfirmFactor = async () => {
+    if (!selectedInvoice) return;
+    await factorInvoice(selectedInvoice.id);
+    setSelectedInvoice(null);
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Merchant Receivable Tokenization & Factoring
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Mint B2B trade invoices for independent verification on Soroban and
+            factor them for instant discounted LVTEST liquidity.
+          </p>
+        </div>
+        <Badge variant="default" className="self-start sm:self-auto py-1 px-3">
+          <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
+          Independent verification required
+        </Badge>
+      </div>
+
+      {/* Tokenize New Trade Receivable Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FilePlus2 className="h-5 w-5 text-emerald-400" />
+            Tokenize Trade Receivable (InvoiceAsset Contract)
+          </CardTitle>
+          <CardDescription>
+            Anchor an immutable SHA-256 invoice commitment and mint an on-chain
+            Soroban receivable claim.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={(event) => {
+              void handleMintSubmit(event).catch(() => {});
+            }}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <div className="space-y-1.5">
+              <label
+                htmlFor="invoice-ref"
+                className="text-xs font-medium text-slate-300"
+              >
+                Invoice Reference Number
+              </label>
+              <Input
+                id="invoice-ref"
+                value={invoiceRef}
+                onChange={(e) => setInvoiceRef(e.target.value)}
+                placeholder="INV-2025-8904"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="debtor-name"
+                className="text-xs font-medium text-slate-300"
+              >
+                Corporate Debtor Legal Name
+              </label>
+              <Input
+                id="debtor-name"
+                value={debtorName}
+                onChange={(e) => setDebtorName(e.target.value)}
+                placeholder="Siemens Energy Global GmbH"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="debtor-address"
+                className="text-xs font-medium text-slate-300"
+              >
+                Debtor Stellar Account (G...)
+              </label>
+              <Input
+                id="debtor-address"
+                value={debtorAddress}
+                onChange={(e) => setDebtorAddress(e.target.value)}
+                className="font-mono text-xs"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="invoice-amount"
+                className="text-xs font-medium text-slate-300"
+              >
+                Face Value Amount (LVTEST)
+              </label>
+              <Input
+                id="invoice-amount"
+                type="number"
+                min="1000"
+                step="100"
+                value={amountUsdc}
+                onChange={(e) => setAmountUsdc(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="maturity-days"
+                className="text-xs font-medium text-slate-300"
+              >
+                Payment Terms (Days to Maturity)
+              </label>
+              <Select
+                id="maturity-days"
+                value={daysUntilMaturity}
+                onChange={(e) => setDaysUntilMaturity(e.target.value)}
+              >
+                <option value="30">Net 30 Days</option>
+                <option value="45">Net 45 Days</option>
+                <option value="60">Net 60 Days</option>
+                <option value="75">Net 75 Days</option>
+                <option value="90">Net 90 Days</option>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="risk-tier"
+                className="text-xs font-medium text-slate-300"
+              >
+                Underwriting Risk Tier
+              </label>
+              <Select
+                id="risk-tier"
+                value={riskTier}
+                onChange={(e) => setRiskTier(e.target.value as RiskTier)}
+              >
+                <option value="Tier A">Tier A (rate set by contract)</option>
+                <option value="Tier B">Tier B (rate set by contract)</option>
+                <option value="Tier C">Tier C (rate set by contract)</option>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <label
+                htmlFor="metadata-hash"
+                className="text-xs font-medium text-slate-300"
+              >
+                Document SHA-256 (64 hexadecimal characters)
+              </label>
+              <p className="text-xs text-slate-400">
+                Choose an invoice to hash locally or paste its digest. The file
+                stays on your device.
+              </p>
+              <input
+                type="file"
+                aria-label="Invoice document"
+                disabled={hashing || isSigning}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void handleDocument(file);
+                }}
+              />
+              {hashError && <p role="alert">{hashError}</p>}
+              <div className="flex gap-2">
+                <Input
+                  id="metadata-hash"
+                  pattern="[0-9a-fA-F]{64}"
+                  disabled={hashing || isSigning}
+                  value={metadataHash}
+                  onChange={(e) => {
+                    setHashError("");
+                    setMetadataHash(e.target.value);
+                  }}
+                  className="font-mono text-xs"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex items-end">
+              <Button
+                type="submit"
+                disabled={isSigning || hashing}
+                className="w-full gap-2"
+              >
+                <FilePlus2 className="h-4 w-4" />
+                {isSigning
+                  ? "Signing Soroban Transaction..."
+                  : hashing
+                    ? "Hashing document…"
+                    : "Register invoice"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Active & Historical Receivables Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Tokenized Trade Receivables Registry</CardTitle>
+          <CardDescription>
+            Select any verified invoice to preview its live algorithmic discount
+            quote and execute atomic LVTEST factoring.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID / Ref</TableHead>
+                <TableHead>Corporate Debtor</TableHead>
+                <TableHead>Face Value</TableHead>
+                <TableHead>Maturity</TableHead>
+                <TableHead>Risk Tier</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Protocol Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((inv) => {
+                const daysLeft = getDaysToMaturity(inv.maturityTimestamp);
+                const previewQuote = quotes[inv.id];
+                return (
+                  <TableRow key={inv.id}>
+                    <TableCell>
+                      <div className="font-mono font-semibold text-white">
+                        #{inv.id}
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        {inv.invoiceRef}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium text-slate-200">
+                        {inv.debtorName}
+                      </div>
+                      <div className="font-mono text-xs text-slate-500">
+                        {formatAddress(inv.debtorAddress, 6)}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-mono font-semibold text-white">
+                      {formatUSDC(inv.amountUsdc)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-xs text-slate-200">
+                        {formatDate(inv.maturityTimestamp)}
+                      </div>
+                      <div className="text-xs text-slate-400 flex items-center gap-1">
+                        <Clock className="h-3 w-3" /> {daysLeft}d remaining
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          inv.riskTier === "Tier A"
+                            ? "default"
+                            : inv.riskTier === "Tier B"
+                              ? "info"
+                              : "warning"
+                        }
+                      >
+                        {inv.riskTier}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          inv.status === "Settled"
+                            ? "default"
+                            : inv.status === "Factored"
+                              ? "info"
+                              : "warning"
+                        }
+                      >
+                        {inv.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {inv.status === "Verified" && previewQuote ? (
+                        <Button
+                          size="sm"
+                          onClick={() => setSelectedInvoice(inv)}
+                          className="gap-1.5"
+                        >
+                          <Zap className="h-3.5 w-3.5" />
+                          Factor for {formatUSDC(previewQuote.netPayoutUsdc)}
+                        </Button>
+                      ) : inv.status === "Factored" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            void settleInvoice(inv.id).catch(() => {});
+                          }}
+                          disabled={isSigning}
+                          className="gap-1.5 border-sky-500/40 text-sky-300 hover:bg-sky-500/15"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Repay Invoice
+                        </Button>
+                      ) : (
+                        <span className="text-xs font-mono text-slate-500">
+                          {inv.status === "Issued"
+                            ? "Awaiting debtor"
+                            : inv.status === "Acknowledged"
+                              ? "Awaiting verifier"
+                              : inv.status === "Verified"
+                                ? "Quote unavailable"
+                                : inv.status}
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Instant LVTEST Factoring Quote Modal */}
+      <Dialog
+        open={Boolean(selectedInvoice)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedInvoice(null);
+        }}
+      >
+        {selectedInvoice && activeQuote && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Calculator className="h-5 w-5 text-emerald-400" />
+                Atomic LVTEST Factoring Quote — Invoice #{selectedInvoice.id}
+              </DialogTitle>
+              <DialogDescription>
+                FactoringEscrow contract calculates time-weighted discount based
+                on {selectedInvoice.riskTier} underwriting and{" "}
+                {activeQuote.daysToMaturity} days to maturity.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Debtor</span>
+                <span className="font-medium text-white">
+                  {selectedInvoice.debtorName}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Invoice Face Value</span>
+                <span className="font-mono font-semibold text-white">
+                  {formatUSDC(activeQuote.faceValueUsdc)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">
+                  Effective Time-Weighted Discount ({activeQuote.daysToMaturity}
+                  d, including origination fee)
+                </span>
+                <span className="font-mono text-amber-400">
+                  -{formatUSDC(activeQuote.totalDiscountUsdc)} (
+                  {formatBps(activeQuote.effectiveDiscountBps)})
+                </span>
+              </div>
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>• LP Yield Allocation</span>
+                <span className="font-mono">
+                  {formatUSDC(activeQuote.lpYieldUsdc)}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>• Protocol Reserve Fee</span>
+                <span className="font-mono">
+                  {formatUSDC(activeQuote.protocolFeeUsdc)}
+                </span>
+              </div>
+              <div className="border-t border-slate-800 pt-3 flex justify-between items-center">
+                <span className="font-semibold text-slate-200">
+                  Net Instant LVTEST Payout
+                </span>
+                <span className="text-xl font-mono font-bold text-emerald-400">
+                  {formatUSDC(activeQuote.netPayoutUsdc)}
+                </span>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setSelectedInvoice(null)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  void handleConfirmFactor().catch(() => {});
+                }}
+                disabled={isSigning}
+                className="gap-2"
+              >
+                <Zap className="h-4 w-4" />
+                {isSigning
+                  ? "Signing with Freighter..."
+                  : "Sign & Receive Instant LVTEST"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
+    </div>
+  );
+}

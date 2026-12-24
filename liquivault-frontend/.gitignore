@@ -1,0 +1,18 @@
+node_modules/
+target/
+dist/
+.next/
+.env
+.env.local
+*.log
+
+tsconfig.tsbuildinfo
+
+.stellar/
+out/
+playwright-report/
+test-results/
+
+# Local tool files: Next.js regenerates AGENTS.md; .openai/ holds local hosting config
+AGENTS.md
+.openai/

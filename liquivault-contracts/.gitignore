@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+.next/
+.env
+.env.local
+*.log
+
+# Isolated testnet identities and resumable private CLI configuration
+.stellar/
