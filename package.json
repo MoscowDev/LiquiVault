@@ -26,6 +26,7 @@
     "build": "tsup",
     "prepare": "npm run build",
     "test": "vitest run",
+    "test:consumer": "npm run build && node scripts/test-consumer.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",

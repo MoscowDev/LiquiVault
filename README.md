@@ -54,7 +54,12 @@ const invoice = await sdk.invoiceRegistry.getInvoice(1n);
 const quote = await sdk.factoringEscrow.previewFactoringQuote(invoice.invoiceId);
 ```
 
-`examples/testnet_quote.mjs` is an executable network example. `examples/live_proof.mjs` is explicitly an offline arithmetic example; it submits no transactions.
+After `npm run build`, use `npm run example` for offline arithmetic or
+`npm run example -- --testnet` to read the deployed pool and compare the
+settled smoke-test invoice with its escrow record. The command checks the
+token, invoice ID, parties, amount, status and timestamp order. For a quote
+preview run `node examples/testnet_quote.mjs`. Neither example signs or
+submits a transaction.
 
 ## Signed writes
 
