@@ -51,6 +51,14 @@ stellar --config-dir .stellar/proofs/<run-id>/config contract invoke \
 
 Wait for the next snapshot, preview the contract quote and factor the verified invoice. The pool needs enough idle liquidity.
 
+### Check pool utilization
+
+Open the dashboard and compare **Pool Utilization Ratio** with **Current Utilization** on the investor page after refreshing both. Both divide deployed capital by combined senior and junior assets and display the percentage rounded to one decimal place. An empty pool displays 0%.
+
+For example, with 8,000 LVTEST in senior assets and 2,000 in junior assets, 3,000 deployed means 30% utilization and 7,000 idle. Financing another invoice with a 900 LVTEST advance raises utilization to 39% if total assets stay unchanged. Use the advance for this calculation, even if the invoice face value is 1,000 LVTEST.
+
+After repayment, check deployed capital again. The advance leaves deployed capital and retained yield can change total assets. Recalculate the percentage using the refreshed balances. Utilization alone does not tell you how much a particular provider can withdraw.
+
 ### Repay a financed invoice
 
 1. Connect the named debtor wallet, open `/debtor` and refresh. Match the invoice ID, merchant, token and face amount to the invoice. The payment history should show when financing occurred.
