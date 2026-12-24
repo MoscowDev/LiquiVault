@@ -1,13 +1,15 @@
 # Contributing
 
-Choose the repository that owns the change: [contracts](https://github.com/MoscowDev/liquivault-contracts), [SDK](https://github.com/MoscowDev/liquivault-sdk), [frontend](https://github.com/MoscowDev/liquivault-frontend), or this documentation repository. Each repository has a contribution guide and CI workflow.
+Choose the directory for your change: [contracts](liquivault-contracts/README.md), [SDK](liquivault-sdk/README.md), [frontend](liquivault-frontend/README.md), or the root documentation. Submit changes together in one pull request.
 
 ## Setup
 
-Use Node.js 22.13+ and npm for the frontend and SDK. The frontend installs its pinned public SDK revision through `npm ci`. Start from a standalone frontend checkout:
+Use Node.js 22.13+ and npm for the frontend and SDK. Build the SDK before installing the frontend:
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-frontend.git
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault
+npm ci --prefix liquivault-sdk
 cd liquivault-frontend
 npm ci
 npm run lint
@@ -16,9 +18,9 @@ npm test
 npm run build
 ```
 
-To run the app locally, follow the [environment and startup steps](README.md#run-locally). For SDK changes or cross-repository debugging, clone the [SDK](https://github.com/MoscowDev/liquivault-sdk#readme) separately and run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build` in that checkout.
+To run the app locally, follow the [environment and startup steps](README.md#run-locally). For SDK changes, run `npm run typecheck`, `npm test` and `npm run build` in `liquivault-sdk`. Run `npm ci` in `liquivault-frontend` to refresh its packaged SDK.
 
-For contracts, use Rust with the `wasm32v1-none` target and follow the [contract repository's build and test commands](https://github.com/MoscowDev/liquivault-contracts#readme). Use the documented cdylib build to produce deployable WASM and Stellar CLI for deployment or signed network demonstrations.
+For contracts, use Rust with the `wasm32v1-none` target and follow the [contract build and test commands](liquivault-contracts/README.md). Use the documented cdylib build to produce deployable WASM and Stellar CLI for deployment or signed network demonstrations.
 
 ## Working on an issue
 

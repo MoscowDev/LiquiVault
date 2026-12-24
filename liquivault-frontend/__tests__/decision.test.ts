@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { it, expect, vi } from "vitest";
 import { createSDK } from "@/lib/sdk";
-import { submitDecision } from "@/lib/debtor";
+import { submitDecision, submitDispute } from "@/lib/debtor";
 import {
   Account,
   Keypair,
@@ -9,9 +9,14 @@ import {
   Networks,
   Transaction,
 } from "@stellar/stellar-sdk";
-it.each([true, false])(
-  "encodes the intended decision with a full-width ID (%s)",
-  async (accept) => {
+it.each([
+  ["respond_invoice", true],
+  ["respond_invoice", false],
+  ["open_dispute", { reason: 2 }],
+  ["resolve_dispute", { round: 3, cancel: true }],
+] as const)(
+  "encodes %s with a full-width ID and action %j",
+  async (method, action) => {
     const sdk = createSDK(),
       debtor = Keypair.random().publicKey();
     vi.spyOn(sdk.rpc.server, "getAccount").mockResolvedValue(
@@ -21,7 +26,9 @@ it.each([true, false])(
       .spyOn(sdk.rpc, "executeContractCall")
       .mockRejectedValue(new Error("stop before signing"));
     await expect(
-      submitDecision(sdk, debtor, 2n ** 60n, accept, vi.fn()),
+      typeof action === "boolean"
+        ? submitDecision(sdk, debtor, 2n ** 60n, action, vi.fn())
+        : submitDispute(sdk, debtor, 2n ** 60n, action, vi.fn()),
     ).rejects.toThrow("stop before signing");
     const tx = TransactionBuilder.fromXDR(
       execute.mock.calls[0][0],
@@ -37,6 +44,13 @@ it.each([true, false])(
       throw Error("wrong host call");
     expect(fn.invokeContract.args[1].type).toBe("scvU64");
     expect(fn.invokeContract.args[1].value).toBe(2n ** 60n);
-    expect(fn.invokeContract.args[2].value).toBe(accept);
+    expect(fn.invokeContract.functionName.toString()).toBe(method);
+    expect(fn.invokeContract.args.slice(2).map((arg) => arg.value)).toEqual(
+      typeof action === "boolean"
+        ? [action]
+        : "reason" in action
+          ? [action.reason]
+          : [action.round, action.cancel],
+    );
   },
 );

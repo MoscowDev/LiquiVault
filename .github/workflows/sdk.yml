@@ -1,4 +1,4 @@
-name: CI
+name: LiquiVault sdk
 on:
   push:
     branches: [main]
@@ -10,6 +10,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: liquivault-sdk
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node
@@ -26,3 +29,5 @@ jobs:
         run: npm audit --audit-level=high
       - name: Run tests
         run: npm test
+      - name: Test packed SDK
+        run: npm run test:consumer

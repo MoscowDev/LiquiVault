@@ -48,18 +48,18 @@ Passed 33 contract tests, 28 frontend tests and 42 local SDK tests. The separate
 
 ## Days 19–21 verification
 
-Use fresh, separate clones of each repository. Run the commands below from
-each repository root with its committed lockfile. Use Node 22.13 or newer,
+Clone LiquiVault once. Run the commands below in each directory in order,
+building the SDK before installing the frontend. Use Node 22.13 or newer,
 npm, Git and the Rust toolchain for the contracts. No wallet is required.
 
-| Repository | Commands | What to check |
+| Directory | Commands | What to check |
 |---|---|---|
 | liquivault-contracts | `cargo test --workspace --locked` | The archive fixture removes and restores the stored value, checks consent and lifetime renewal, then verifies the original invoice. Live network restoration is a separate check. |
 | liquivault-sdk | `npm ci`, `npm test`, `npm run test:consumer` | The consumer installs the tarball outside the checkout, compiles TypeScript and runs both ESM and CommonJS entry points. |
-| liquivault-frontend | `npm ci`, `npm test`, `npm run typecheck` | Keep the pinned SDK dependency. Check the issuer and changeTrust steps at `/setup#trustline`. A missing trustline and a zero token balance require different actions. |
-| LiquiVault | `node scripts/check-docs.mjs` | Check UTF-8 and relative links without sibling repositories. |
+| liquivault-frontend | `npm ci`, `npm test`, `npm run typecheck` | Install the local SDK. Check the issuer and changeTrust steps at `/setup#trustline`. A missing trustline and a zero token balance require different actions. |
+| Repository root | `node scripts/check-docs.mjs` | Check UTF-8 and relative links across the repository. |
 
-Run `git status --short` in each clone afterward. Investigate any generated
+Run `git status --short` afterward. Investigate any generated
 tracked changes before recording a pass. The opt-in SDK Testnet test requires
 network access and runs separately from this local regression suite.
 

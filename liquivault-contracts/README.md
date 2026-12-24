@@ -1,6 +1,6 @@
 # LiquiVault contracts
 
-[![CI](https://github.com/MoscowDev/liquivault-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/MoscowDev/liquivault-contracts/actions/workflows/ci.yml)
+[![CI](https://github.com/MoscowDev/LiquiVault/actions/workflows/contracts.yml/badge.svg)](https://github.com/MoscowDev/LiquiVault/actions/workflows/contracts.yml)
 [MIT license](LICENSE)
 
 Three experimental Soroban contracts for invoice factoring: `invoice_registry`, `liquidity_pool` and `factoring_escrow`. **Pre-audit, testnet only.** The demonstration uses a custom test token, not Circle-issued USDC.

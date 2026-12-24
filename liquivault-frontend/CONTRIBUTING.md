@@ -1,9 +1,11 @@
 # Contributing to the frontend
 
-Use Node.js 22.13+, npm, and Git. Installation fetches the pinned SDK revision.
+Use Node.js 22.13+, npm, and Git. Build the local SDK before each clean frontend install.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-frontend.git
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault
+npm ci --prefix liquivault-sdk
 cd liquivault-frontend
 npm ci
 cp .env.example .env.local

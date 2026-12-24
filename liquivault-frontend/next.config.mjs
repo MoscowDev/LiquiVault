@@ -5,7 +5,7 @@ const nextConfig = {
   reactStrictMode: true,
   output: "export",
   transpilePackages: ["@liquivault/sdk"],
-  // The documented local SDK checkout lives next to this repository.
+  // Include the sibling SDK in the Turbopack project.
   turbopack: { root: fileURLToPath(new URL("..", import.meta.url)) },
 };
 

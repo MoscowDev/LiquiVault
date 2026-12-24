@@ -1,17 +1,17 @@
 # Deployment and smoke-test reproduction
 
-The authoritative public record is [contracts/deployments/testnet.json](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json). It contains network, public contract/account IDs, time, execution output and, for new deployments, source/WASM provenance and transaction hashes. It contains no private keys.
+The authoritative public record is [contracts/deployments/testnet.json](../liquivault-contracts/deployments/testnet.json). It contains network, public contract/account IDs, time, execution output and, for new deployments, source/WASM provenance and transaction hashes. It contains no private keys.
 
 The October 2026 deployment predates the tranche/accounting repairs and is retained in the dated historical record. The current record identifies the repaired source/WASM and 19 confirmed setup/lifecycle transactions. Do not reuse the historical addresses to claim the new protections. The historical 10,000-token invoice returned 9,785.6179288 to the merchant; settlement yielded 192.9438641 to LPs and 21.4382071 to treasury. Older prose overstated that yield by ten times; raw integer records are authoritative.
 
 ## Prerequisites
 
-Use Rust with `wasm32v1-none`, Stellar CLI (the locally verified version is 28.1.0), and Node.js 22.13+ for SDK validation. Bash users may use the shell deployment entry point; a portable Node deployment runner is available in the contracts repository.
+Use Rust with `wasm32v1-none`, Stellar CLI (the locally verified version is 28.1.0), and Node.js 22.13+ for SDK validation. Bash users may use the shell deployment entry point; a portable Node deployment runner is available in the contracts directory.
 
 ```sh
 rustup target add wasm32v1-none
-git clone https://github.com/MoscowDev/liquivault-contracts.git
-cd liquivault-contracts
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault/liquivault-contracts
 cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -A clippy::inconsistent_digit_grouping -A clippy::too_many_arguments -D warnings

@@ -3,7 +3,7 @@
 // (for example Freighter or Stellar Lab), then submit it yourself.
 //
 // Usage: node scripts/prepare-wallet-trustline.mjs <G... public key>
-// Requires the sibling liquivault-sdk checkout with dependencies installed
+// Requires the local liquivault-sdk directory with dependencies installed
 // (it provides @stellar/stellar-sdk). The asset is read from the sibling
 // liquivault-contracts deployment record when present.
 import { createRequire } from 'node:module';

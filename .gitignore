@@ -6,11 +6,6 @@ dist/
 .env.local
 *.log
 
-# Code repositories cloned alongside the docs for local development
-liquivault-contracts/
-liquivault-sdk/
-liquivault-frontend/
-
 .stellar/
 
 # Local planning notes and agent skills (not part of the published project)

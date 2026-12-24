@@ -108,7 +108,7 @@ export default function SetupPage() {
         ·{" "}
         <a
           className="underline"
-          href="https://github.com/MoscowDev/liquivault-contracts"
+          href="https://github.com/MoscowDev/LiquiVault/tree/main/liquivault-contracts"
         >
           Deploy an isolated test instance
         </a>

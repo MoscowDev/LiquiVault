@@ -1,6 +1,6 @@
 # @liquivault/sdk
 
-[![CI](https://github.com/MoscowDev/liquivault-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/MoscowDev/liquivault-sdk/actions/workflows/ci.yml)
+[![CI](https://github.com/MoscowDev/LiquiVault/actions/workflows/sdk.yml/badge.svg)](https://github.com/MoscowDev/LiquiVault/actions/workflows/sdk.yml)
 [MIT license](LICENSE)
 
 TypeScript clients for LiquiVault's experimental Stellar Soroban contracts. Requires Node.js 22.13+ for the documented tooling. Testnet demonstrations use a custom test token, not Circle-issued USDC.
@@ -14,8 +14,8 @@ TypeScript clients for LiquiVault's experimental Stellar Soroban contracts. Requ
 `npm test -- tests/restoration.test.ts` covers normal preparation, Protocol 23 restore-list preservation, a manual preamble and simulation failure using real XDR structures. Separately, `examples/archival-recovery.mjs` verifies real expiry, rejected signing and confirmed automatic restoration/withdrawal against an instrumented localhost fixture. Run it through the [contracts recovery runner](https://github.com/MoscowDev/liquivault-contracts/blob/main/docs-local-integration.md). Its shortened timing constants and local hashes are explicitly recorded; it does not claim production-WASM timing or manual-recovery coverage.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-sdk.git
-cd liquivault-sdk
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault/liquivault-sdk
 npm ci
 npm run typecheck
 npm test

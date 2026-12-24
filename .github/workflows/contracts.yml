@@ -1,4 +1,4 @@
-name: CI
+name: LiquiVault contracts
 on:
   push:
     branches: [main]
@@ -10,6 +10,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: liquivault-contracts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,12 +28,14 @@ jobs:
           targets: wasm32v1-none
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: liquivault-contracts
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Lint with clippy
         run: cargo clippy --all-targets -- -A clippy::inconsistent_digit_grouping -A clippy::too_many_arguments -D warnings
       - name: Run tests
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
       - name: Build contract WASM
         run: |
           for c in invoice_registry liquidity_pool factoring_escrow; do
@@ -41,6 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: liquivault-contract-wasm
-          path: target/wasm32v1-none/release/*.wasm
+          path: liquivault-contracts/target/wasm32v1-none/release/*.wasm
           if-no-files-found: error
           retention-days: 30

@@ -6,17 +6,16 @@ function git(directory, args) {
   if (result.status !== 0) throw new Error(`Git inspection failed for ${directory}; no clean result established`);
   return result.stdout.trim();
 }
-const results = [];
-for (const directory of ['liquivault-contracts', 'liquivault-sdk', 'liquivault-frontend', '.']) {
-  const repository = directory === '.' ? 'LiquiVault' : directory;
-  const head = git(directory, ['rev-parse', 'HEAD']);
-  const dirty = Boolean(git(directory, ['status', '--porcelain']));
-  const response = await fetch(`https://api.github.com/repos/MoscowDev/${repository}/actions/runs?head_sha=${head}&event=push&per_page=100`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'LiquiVault-CI-review' }, signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error(`CI inspection HTTP ${response.status}; no passing result established`);
-  const page = await response.json();
-  const run = page.workflow_runs.find(item => item.head_sha === head && item.path === '.github/workflows/ci.yml');
-  results.push({ repository, head, dirty, status: run?.status ?? 'not_started', conclusion: run?.conclusion ?? null, url: run?.html_url ?? null });
-}
+const repository = 'LiquiVault';
+const head = git('.', ['rev-parse', 'HEAD']);
+const dirty = Boolean(git('.', ['status', '--porcelain']));
+const response = await fetch(`https://api.github.com/repos/MoscowDev/${repository}/actions/runs?head_sha=${head}&event=push&per_page=100`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'LiquiVault-CI-review' }, signal: AbortSignal.timeout(30000) });
+if (!response.ok) throw new Error(`CI inspection HTTP ${response.status}; no passing result established`);
+const page = await response.json();
+const results = ['contracts', 'sdk', 'frontend', 'ci'].map(workflow => {
+  const run = page.workflow_runs.find(item => item.head_sha === head && item.path === `.github/workflows/${workflow}.yml`);
+  return { repository, workflow, head, dirty, status: run?.status ?? 'not_started', conclusion: run?.conclusion ?? null, url: run?.html_url ?? null };
+});
 const report = { checkedAt: new Date().toISOString(), repositories: results };
 console.log(JSON.stringify(report, null, 2));
 // Optional local receipt is ignored; editing tracked docs would itself dirty HEAD.

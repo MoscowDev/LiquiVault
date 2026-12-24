@@ -3,8 +3,8 @@
 Use Node.js 22.13+ and npm. This repository builds/tests independently; deployed contract access is only needed for opt-in network examples/tests.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-sdk.git
-cd liquivault-sdk
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault/liquivault-sdk
 npm ci
 npm run typecheck
 npm test

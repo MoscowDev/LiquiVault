@@ -9,19 +9,19 @@ An experimental invoice-factoring application on Stellar Soroban. A merchant rec
 ## Start here
 
 - **Try LiquiVault.** Open the [hosted Testnet demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) and follow the [wallet walkthrough](docs/wallet-demo.md) for LVTEST funding, deposits, and verifier approval.
-- **Run the checks.** Follow the [contract checks](https://github.com/MoscowDev/liquivault-contracts#readme), [SDK checks](https://github.com/MoscowDev/liquivault-sdk#readme), or [frontend setup](https://github.com/MoscowDev/liquivault-frontend#readme). For this documentation repo, run `node scripts/check-docs.mjs`.
+- **Run the checks.** Follow the [contract checks](liquivault-contracts/README.md), [SDK checks](liquivault-sdk/README.md), or [frontend setup](liquivault-frontend/README.md). From the repository root, run `node scripts/check-docs.mjs`.
 - **Verify the results.** Open the [evidence index](docs/EVIDENCE.md#current-evidence) for the signed Testnet lifecycle, live wallet session, and external tester's transfer.
 
-## Repositories
+## Repository layout
 
-| Repository | Purpose | License |
+| Directory | Purpose | License |
 | --- | --- | --- |
-| [Contracts](https://github.com/MoscowDev/liquivault-contracts) | Invoice registry, senior/junior pool, factoring escrow | MIT |
-| [SDK](https://github.com/MoscowDev/liquivault-sdk) | Typed clients, Stellar transaction preparation, Freighter adapter | MIT |
-| [Frontend](https://github.com/MoscowDev/liquivault-frontend) | Merchant, liquidity-provider and snapshot views | MIT |
-| This repository | Shared design, evidence and contributor guidance | [Apache-2.0](LICENSE) |
+| [Contracts](liquivault-contracts/README.md) | Invoice registry, senior/junior pool, factoring escrow | MIT |
+| [SDK](liquivault-sdk/README.md) | Typed clients, Stellar transaction preparation, Freighter adapter | MIT |
+| [Frontend](liquivault-frontend/README.md) | Merchant, liquidity-provider and snapshot views | MIT |
+| Root | Shared design, evidence and contributor guidance | [Apache-2.0](LICENSE) |
 
-Each code repository has its own CI and contribution guide. File implementation issues and PRs in the repository that owns the code.
+Open issues and pull requests here for all three components. Each directory retains its own license, contribution guide and dependency lockfile. GitHub Actions runs the component checks from the repository root.
 
 ## Implemented behavior
 
@@ -55,10 +55,12 @@ With a 100,000-token invoice, 73-day duration, 1,000 annual bps and 50 originati
 
 ## Run locally
 
-Use Node.js 22.13+ for JavaScript tooling, Rust with `wasm32v1-none` for contracts, and Stellar CLI for deployment. Install the frontend from its own checkout:
+Use Node.js 22.13+ for JavaScript tooling, Rust with `wasm32v1-none` for contracts, and Stellar CLI for deployment. Clone once and build the local SDK before installing the frontend. After SDK edits, rebuild it and rerun the frontend install with `npm ci` to refresh its packaged copy.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-frontend.git
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault
+npm ci --prefix liquivault-sdk
 cd liquivault-frontend
 npm ci
 cp .env.example .env.local
@@ -67,7 +69,7 @@ npm run dev
 
 On PowerShell use `Copy-Item .env.example .env.local`. Open http://localhost:3000 and connect Freighter on the configured testnet. A funded wallet with the configured test token is needed for writes. The frontend starts disconnected and never fabricates a wallet or transaction result.
 
-For contract commands, see the [contract README](https://github.com/MoscowDev/liquivault-contracts#readme). For current addresses and signed smoke-test evidence, use the [deployment record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json); see the [deployment guide](docs/deployment.md) for provenance and reproduction.
+For contract commands, see the [contract README](liquivault-contracts/README.md). For current addresses and signed smoke-test evidence, use the [deployment record](liquivault-contracts/deployments/testnet.json); see the [deployment guide](docs/deployment.md) for provenance and reproduction.
 
 ## Documentation
 

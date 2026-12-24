@@ -7,8 +7,8 @@ Fork this repository, branch from `main`, read the relevant contract and [securi
 A current Rust toolchain, `wasm32v1-none`, and Git. Node.js 22.13+ and Stellar CLI 28.1+ are only needed for the portable signed testnet demonstration. No other LiquiVault checkout is required for contract builds/tests.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-contracts.git
-cd liquivault-contracts
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault/liquivault-contracts
 rustup target add wasm32v1-none
 cargo test --workspace --locked
 cargo fmt --all -- --check

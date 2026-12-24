@@ -1,8 +1,5 @@
 name: Docs
 
-# Code lives in liquivault-contracts, liquivault-sdk, and liquivault-frontend, each with its own CI.
-# This repo only holds the overview and shared docs, so CI checks that its links resolve.
-
 on:
   push:
     branches: [ "main" ]

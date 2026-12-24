@@ -1,11 +1,11 @@
 # LiquiVault frontend
 
-[![CI](https://github.com/MoscowDev/liquivault-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/MoscowDev/liquivault-frontend/actions/workflows/ci.yml)
+[![CI](https://github.com/MoscowDev/LiquiVault/actions/workflows/frontend.yml/badge.svg)](https://github.com/MoscowDev/LiquiVault/actions/workflows/frontend.yml)
 [MIT license](LICENSE)
 
 Next.js/React interface for the LiquiVault Stellar testnet prototype. Merchant factoring, senior/junior positions and contract snapshots use `@liquivault/sdk`. **Pre-audit, testnet only.** The configured asset is an issuer-controlled test token, not Circle-issued USDC.
 
-## Run from clean checkouts
+## Run from a clean checkout
 
 The `/setup` page explains test XLM, operator-issued LVTEST and the lack of a public token faucet. `/verifier` lets the configured verifier/admin inspect and approve an invoice through Freighter. Role authorization is enforced by the registry, not granted by visiting the page. Redemption status uses integer snapshot arithmetic and actual last-deposit timestamps; execution remains authoritative.
 
@@ -18,14 +18,16 @@ After installing dependencies, run `npx playwright install chromium` then `npm r
 Use Node.js 22.13+, npm, and Git.
 
 ```sh
-git clone https://github.com/MoscowDev/liquivault-frontend.git
+git clone https://github.com/MoscowDev/LiquiVault.git
+cd LiquiVault
+npm ci --prefix liquivault-sdk
 cd liquivault-frontend
 npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-On PowerShell, use `Copy-Item .env.example .env.local`. Open http://localhost:3000. npm fetches and builds the pinned public SDK revision during installation.
+On PowerShell, use `Copy-Item .env.example .env.local`. Open http://localhost:3000. Rebuild the local SDK after changing its source.
 
 Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Defaults must match the [current deployment record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json). Do not use older immutable deployments to claim the current contract protections. Install/unlock Freighter, select the configured testnet and use a funded account with test tokens for writes.
 
@@ -34,7 +36,7 @@ Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Def
 - Starts disconnected; missing Freighter and network/account mismatches produce errors.
 - Reads real balances/positions and the connected merchant's invoices.
 - Uses escrow's quote preview, including origination fees and current configuration.
-- Mints invoices as `Issued`; the named debtor accepts or permanently rejects in `/debtor`. A separate verifier/admin must approve an acknowledged invoice before factoring. Configure a fresh registry and escrow with debtor support. The historical deployment predates these calls. The pinned SDK uses the generic transaction builder and numeric status fallback in `lib/debtor.ts`.
+- Mints invoices as `Issued`; the named debtor accepts or permanently rejects in `/debtor`. A separate verifier/admin must approve an acknowledged invoice before factoring. Configure a fresh registry and escrow with debtor support. The historical deployment predates these calls. The frontend uses the generic transaction builder and numeric status fallback in `lib/debtor.ts`.
 - Prepares and signs transactions through the SDK, waits for confirmation and refreshes reads. Rejections do not generate fake balances or hashes.
 - Shows the failing stage and contract error code from SDK typed errors. If submission or confirmation is interrupted, it shows the submitted hash with a Stellar Expert lookup link and asks you to check it before retrying; an unknown outcome is never shown as success.
 - Refreshes snapshots every 30 seconds. Activity shows confirmed writes in this session only.

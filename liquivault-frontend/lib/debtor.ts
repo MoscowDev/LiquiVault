@@ -1,4 +1,3 @@
-import { nativeToScVal } from "@stellar/stellar-sdk";
 import type { LiquiVaultSDK, InvoiceRecord } from "@liquivault/sdk";
 import { STELLAR_CONFIG, type InvoiceStatus } from "./sdk";
 
@@ -6,9 +5,8 @@ export type ReviewInvoice = Omit<InvoiceRecord, "status"> & {
   status: InvoiceStatus;
 };
 const registry = STELLAR_CONFIG.contracts.invoiceAsset;
-const idArg = (id: bigint) => nativeToScVal(id, { type: "u64" });
 
-// The published SDK pin decodes statuses 5 through 8 as undefined.
+// Keep the numeric fallback for older clients without debtor status names.
 export async function readInvoice(
   sdk: LiquiVaultSDK,
   id: bigint,
@@ -18,7 +16,7 @@ export async function readInvoice(
   const code = await sdk.rpc.simulateViewCall<number>(
     registry,
     "get_status_code",
-    [idArg(id)],
+    [id],
   );
   const status = (
     ["Acknowledged", "Rejected", "Disputed", "Cancelled"] as const
@@ -55,7 +53,7 @@ export async function submitDecision(
     account,
     registry,
     "respond_invoice",
-    [debtor, idArg(id), accept],
+    [debtor, id, accept],
   );
   return sdk.rpc.executeContractCall<void>(tx.toXDR(), sign);
 }
@@ -72,7 +70,7 @@ export async function readDispute(sdk: LiquiVaultSDK, id: bigint) {
   const [round, reason] = await sdk.rpc.simulateViewCall<[number, number]>(
     registry,
     "get_dispute",
-    [idArg(id)],
+    [id],
   );
   if (!Number.isInteger(round) || round < 1 || !reasons[reason - 1])
     throw new Error("Unknown dispute details");
@@ -90,12 +88,12 @@ export async function submitDispute(
     "reason" in action
       ? sdk.builder.buildTransaction(source, registry, "open_dispute", [
           actor,
-          idArg(id),
+          id,
           action.reason,
         ])
       : sdk.builder.buildTransaction(source, registry, "resolve_dispute", [
           actor,
-          idArg(id),
+          id,
           action.round,
           action.cancel,
         ]);
