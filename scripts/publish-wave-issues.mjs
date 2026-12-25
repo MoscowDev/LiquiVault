@@ -1,10 +1,10 @@
-// Review docs/wave/issues.json first. Default is read-only dry-run.
+// Review docs/archive/wave/issues.json first. Default is read-only dry-run.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const drafts = JSON.parse(readFileSync(resolve(root, 'docs/wave/issues.json'), 'utf8'));
+const drafts = JSON.parse(readFileSync(resolve(root, 'docs/archive/wave/issues.json'), 'utf8'));
 if (!process.argv.includes('--publish')) {
   console.log(JSON.stringify(drafts.map(({ repository, title }) => ({ repository, title })), null, 2));
   process.exit(0);
@@ -36,7 +36,7 @@ async function api(path, method = 'GET', body) {
 }
 const user = await api('/user');
 if (user.login.toLowerCase() !== 'moscowdev') throw new Error('Authenticated account does not match the intended repository owner');
-const output = resolve(root, 'docs/wave/published.json');
+const output = resolve(root, 'docs/archive/wave/published.json');
 const published = JSON.parse(readFileSync(output, 'utf8'));
 for (const draft of drafts) {
   const repository = draft.repository;

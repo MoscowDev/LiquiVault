@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="730" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc">
+<title id="title">LiquiVault architecture on Stellar Testnet</title>
+<desc id="desc">The wallet signs requests prepared by the TypeScript SDK. Stellar RPC connects the app to registry, escrow and pool. Escrow coordinates state changes and LVTEST payments. The pool funds advances and accounts for liquidity.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1529"/><stop offset="1" stop-color="#10243a"/></linearGradient>
+ <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#aabeda"/></marker>
+ <marker id="flow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#41dfbd"/></marker>
+ <style>
+ text{font-family:Inter,Arial,sans-serif;fill:#f5faff;font-size:21px}
+ .label{font-size:16px;font-weight:bold;letter-spacing:2px;fill:#81baff}
+ .head{font-size:25px;font-weight:bold}
+ .sub{fill:#bdcee4;font-size:18px}
+ .box{fill:#172b46;stroke:#416082;stroke-width:1.5}
+ .wire{fill:none;stroke:#aabeda;stroke-width:2.5;marker-end:url(#arrow)}
+ .fund{fill:none;stroke:#41dfbd;stroke-width:3;marker-end:url(#flow)}
+ </style>
+</defs>
+<rect width="1200" height="730" rx="22" fill="url(#bg)"/>
+<text x="48" y="57" style="font-size:34px;font-weight:bold">LiquiVault</text>
+<text x="1152" y="53" text-anchor="end" class="label">STELLAR TESTNET</text>
+<path d="M48 82H1152" stroke="#355069"/>
+<text x="48" y="119" class="label">CLIENT</text>
+<g class="box">
+ <rect x="48" y="143" width="302" height="106" rx="15"/>
+ <rect x="411" y="143" width="378" height="106" rx="15"/>
+ <rect x="850" y="143" width="302" height="106" rx="15"/>
+</g>
+<g text-anchor="middle">
+ <text x="199" y="185" class="head">Wallet</text><text x="199" y="219" class="sub">Review and sign locally</text>
+ <text x="600" y="185" class="head">Next.js + TypeScript SDK</text><text x="600" y="219" class="sub">Build calls and display results</text>
+ <text x="1001" y="185" class="head">Stellar RPC</text><text x="1001" y="219" class="sub">Simulate, submit and poll</text>
+</g>
+<path class="wire" marker-start="url(#arrow)" d="M354 196H407"/>
+<path class="wire" marker-start="url(#arrow)" d="M793 196H846"/>
+<rect x="26" y="286" width="1148" height="415" rx="20" fill="#0a192b" stroke="#365372" stroke-dasharray="7 6"/>
+<text x="48" y="324" class="label">SOROBAN CONTRACTS</text>
+<path stroke="#aabeda" fill="none" stroke-width="2.5" d="M1001 249V354H199"/>
+<path class="wire" d="M199 354V391"/><path class="wire" d="M600 354V391"/><path class="wire" d="M1001 354V391"/>
+<g class="box">
+ <rect x="48" y="395" width="302" height="125" rx="15"/>
+ <rect x="411" y="395" width="378" height="125" rx="15" style="stroke:#7abaff"/>
+ <rect x="850" y="395" width="302" height="125" rx="15"/>
+</g>
+<path class="wire" d="M411 458H354"/><path class="wire" d="M789 458H846"/>
+<g text-anchor="middle">
+ <text x="199" y="435" class="head">Invoice registry</text><text x="199" y="470" class="sub">Consent, disputes, approval</text><text x="199" y="495" class="sub">and invoice ownership</text>
+ <text x="600" y="435" class="head">Factoring escrow</text><text x="600" y="470" class="sub">Check eligibility and price advances</text><text x="600" y="495" class="sub">Coordinate settlement and default</text>
+ <text x="1001" y="435" class="head">Liquidity pool</text><text x="1001" y="470" class="sub">Senior and junior shares</text><text x="1001" y="495" class="sub">Advances, yield and losses</text>
+</g>
+<path class="fund" d="M600 520V582"/><path class="fund" d="M1001 520V582"/>
+<rect x="411" y="586" width="741" height="83" rx="15" fill="#0c393c" stroke="#41dfbd"/>
+<text x="781" y="620" text-anchor="middle" class="head" style="fill:#71efd1">LVTEST token contract</text>
+<text x="781" y="649" text-anchor="middle" class="sub">Deposits, withdrawals, advances and repayments</text>
+<path class="wire" d="M65 608H115"/><text x="136" y="615" class="sub">Contract calls</text>
+<path class="fund" d="M65 649H115"/><text x="136" y="656" class="sub">Token operations</text>
+</svg>

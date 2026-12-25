@@ -4,7 +4,7 @@ LiquiVault is an experimental, pre-audit testnet project. Its demonstration uses
 
 ## Trust and commercial boundaries
 
-The verifier/admin determines whether documents are genuine and assigns risk tiers. Hashes cannot prove trade, debtor consent, solvency or uniqueness across separately minted records. On-chain ownership is a registry field; no legal-assignment, collection, KYB or banking integration is implemented.
+The verifier/admin determines whether documents are genuine and assigns risk tiers. Debtor acceptance is a separate signed step. The per-merchant digest check detects identical files, but the same trade can appear in another file or under another merchant. A digest alone cannot establish solvency or the existence of a trade. On-chain ownership is a registry field; no legal-assignment, collection, KYB or banking integration is implemented.
 
 Administrators can pause, configure bindings/rates and upgrade WASM. Upgrade code must preserve storage compatibility; there is no timelock or automated migration framework. Role transfers require current and new admin authorization. Defaults depend on an admin acting after the grace period. Separate operational keys and independent review are necessary before considering real funds.
 

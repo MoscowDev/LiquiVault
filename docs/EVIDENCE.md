@@ -49,7 +49,7 @@ These counts describe that dated baseline. New dependency upgrades and subsequen
 - [Frontend](https://github.com/MoscowDev/LiquiVault/actions/workflows/frontend.yml)
 - [Documentation](https://github.com/MoscowDev/LiquiVault/actions/workflows/ci.yml)
 
-Contract CI requests cdylib artifacts explicitly. SDK CI builds during installation and checks types/tests. Frontend CI prepares the sibling SDK before installation and runs lint/tests/build. A green badge is not a dependency or contract security audit.
+Contract CI requests cdylib artifacts explicitly. SDK CI builds during installation and checks types/tests. Frontend CI prepares the local SDK before installation and runs lint/tests/build. A green badge is not a dependency or contract security audit.
 
 ## Historical deployment from 11 November 2026
 
@@ -74,7 +74,7 @@ The two funding payments sent a total of `1,100 LVTEST` to the wallet the mainta
 
 ## Historical signed testnet evidence
 
-The [archived October record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet-2026-10-24.json) recorded the following October 2026 smoke test, before the capital cap and other repairs:
+The [archived October record](../liquivault-contracts/deployments/testnet-2026-10-24.json) recorded the following October 2026 smoke test, before the capital cap and other repairs:
 
 | Item | Exact test-token amount |
 | --- | --- |
@@ -92,6 +92,6 @@ This table describes the historical allocation, not the repaired capital-capped 
 
 ## Reproduce
 
-Use each repository's contribution guide for exact install and verification commands. The SDK network test uses `LIQUIVAULT_TESTNET=1 npm test -- tests/testnet.test.ts`; in PowerShell set `$env:LIQUIVAULT_TESTNET='1'` first. Network tests can fail after a testnet reset or archival; failures must remain visible.
+Use the [contribution guide](../CONTRIBUTING.md) for exact install and verification commands. The SDK network test uses `LIQUIVAULT_TESTNET=1 npm test -- tests/testnet.test.ts`; in PowerShell set `$env:LIQUIVAULT_TESTNET='1'` first. Network tests can fail after a testnet reset or archival; failures must remain visible.
 
 Host tests mock authorization where documented. They do not reproduce wallet-extension interaction or off-chain verification. Signed CLI/SDK smoke tests validate chain execution, but do not validate an interactive Freighter session. No production usage, legal assignment, independent audit or Drips acceptance is asserted.

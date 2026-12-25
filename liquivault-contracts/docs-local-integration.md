@@ -25,7 +25,7 @@ docker stop liquivault-local-check
 
 ### Verified replacement: continuous-ingestion fixture
 
-The recovery integration now passes from three fresh local networks, including a rerun on 13 November 2026. With a built sibling SDK and Docker, Node.js, Rust/WASM and Stellar CLI installed, run this explicitly from the contracts checkout:
+The recovery integration now passes from three fresh local networks, including a rerun on 13 November 2026. With a built local SDK and Docker, Node.js, Rust/WASM and Stellar CLI installed, run this explicitly from the `liquivault-contracts/` directory:
 
 ```sh
 node scripts/run-archival-fixture.mjs unique-recovery-run-id
@@ -33,7 +33,7 @@ node scripts/run-archival-fixture.mjs unique-recovery-run-id
 
 To exercise an explicit restore before rebuilding the withdrawal, run `node scripts/run-archival-fixture.mjs unique-separate-run-id --separate`. This mode records distinct restore and withdrawal hashes and ledgers, verifies that the entries are live after the restore, and requires the rebuilt withdrawal to simulate normally.
 
-The runner pins `stellar/quickstart@sha256:4c8bad1ef7341205b898f83d9489321da80c7bd74183100fc8e2a39a5938c7d5`, uses Protocol 28 (matching the image's supported RPC hosts), waits for a healthy RPC and successful deployment simulation, seeds the lifecycle, waits for natural expiry, and runs the sibling SDK's `examples/archival-recovery.mjs`. It binds only localhost port 18000 and refuses to replace a network already there. It stops only its own container in cleanup; generated evidence and test identities remain in ignored `.stellar/archival/<run-id>/`.
+The runner pins `stellar/quickstart@sha256:4c8bad1ef7341205b898f83d9489321da80c7bd74183100fc8e2a39a5938c7d5`, uses Protocol 28 (matching the image's supported RPC hosts), waits for a healthy RPC and successful deployment simulation, seeds the lifecycle, waits for natural expiry, and runs the local SDK's `examples/archival-recovery.mjs`. It binds only localhost port 18000 and refuses to replace a network already there. It stops only its own container in cleanup; generated evidence and test identities remain in ignored `.stellar/archival/<run-id>/`.
 
 This is an **instrumented fixture**, not production WASM. `prepare-archival-fixture.mjs` copies sources into an ignored workspace and changes only TTL thresholds/targets and the withdrawal-lock constant, recording every patch. Network persistence is 256 ledgers; thresholds are 32, extension targets 256, and the fixture withdrawal lock is one second. Canonical contract sources and public testnet records are unchanged. The evidence distinguishes the base source commit from instrumented source/WASM hashes.
 

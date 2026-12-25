@@ -11,7 +11,7 @@ TypeScript clients for LiquiVault's experimental Stellar Soroban contracts. Requ
 
 `await sdk.rpc.planContractCall(unsignedXdr)` simulates one invocation and returns the configured network/RPC, source/sequence, simulated ledger, minimum resource-fee estimate and restoration keys. Its mode is `normal`, `automatic-restoration` or `manual-restoration-required`. The last mode returns no prepared invocation; a manual recovery planner/executor remains unfinished. Plans neither sign nor submit and become stale as network state or account sequences change. Fees include normal rent/restoration charges and are estimates, not a spending guarantee.
 
-`npm test -- tests/restoration.test.ts` covers normal preparation, Protocol 23 restore-list preservation, a manual preamble and simulation failure using real XDR structures. Separately, `examples/archival-recovery.mjs` verifies real expiry, rejected signing and confirmed automatic restoration/withdrawal against an instrumented localhost fixture. Run it through the [contracts recovery runner](https://github.com/MoscowDev/liquivault-contracts/blob/main/docs-local-integration.md). Its shortened timing constants and local hashes are explicitly recorded; it does not claim production-WASM timing or manual-recovery coverage.
+`npm test -- tests/restoration.test.ts` covers normal preparation, Protocol 23 restore-list preservation, a manual preamble and simulation failure using real XDR structures. Separately, `examples/archival-recovery.mjs` verifies real expiry, rejected signing and confirmed automatic restoration/withdrawal against an instrumented localhost fixture. Run it through the [contracts recovery runner](https://github.com/MoscowDev/LiquiVault/blob/main/liquivault-contracts/docs-local-integration.md). Its shortened timing constants and local hashes are explicitly recorded; it does not claim production-WASM timing or manual-recovery coverage.
 
 ```sh
 git clone https://github.com/MoscowDev/LiquiVault.git
@@ -24,7 +24,7 @@ npm run example
 npm audit
 ```
 
-Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and include declarations. The frontend pins a public Git revision. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Installation builds `dist/` through `prepare`. Bundles support ESM/CommonJS and include declarations. The frontend installs this local SDK using `file:../liquivault-sdk`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Transaction failures
 
@@ -98,7 +98,7 @@ Metadata objects use recursively sorted JSON keys and preserve array order; stri
 LIQUIVAULT_TESTNET=1 npm test -- tests/testnet.test.ts
 ```
 
-PowerShell: `$env:LIQUIVAULT_TESTNET='1'; npm test -- tests/testnet.test.ts`. This reads the fixture deployment and prepares an unsigned mint with actual resource/auth data. It never signs or submits. Testnet resets/archival must fail visibly. Signed deployment evidence is maintained in the [contracts record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json).
+PowerShell: `$env:LIQUIVAULT_TESTNET='1'; npm test -- tests/testnet.test.ts`. This reads the fixture deployment and prepares an unsigned mint with actual resource/auth data. It never signs or submits. Testnet resets/archival must fail visibly. Signed deployment evidence is maintained in the [contracts record](https://github.com/MoscowDev/LiquiVault/blob/main/liquivault-contracts/deployments/testnet.json).
 
 [Architecture](https://github.com/MoscowDev/LiquiVault/blob/main/docs/architecture.md) | [Security](SECURITY.md) | [Evidence](https://github.com/MoscowDev/LiquiVault/blob/main/docs/EVIDENCE.md)
 

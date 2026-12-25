@@ -24,14 +24,15 @@ The crates are rlibs for host tests. A plain `cargo build --target wasm32v1-none
 
 ## Signed demonstration
 
-Run the deployment script from a reviewed checkout. It must use **testnet only**, create fresh development identities, fund them with Friendbot, deploy current WASM, initialize all three contracts, issue an explicitly named test asset and execute:
+From the `liquivault-contracts` directory, run `node scripts/deploy-testnet.mjs <unique-run-id>` with a new run ID for a fresh deployment. This signs Testnet transactions. Reuse the same ID only to resume an interrupted deployment with unchanged sources. It must use **testnet only**, create fresh development identities, fund them with Friendbot, deploy current WASM, initialize all three contracts, issue an explicitly named test asset and execute:
 
 1. Senior/junior deposits.
 2. Merchant mint (`Issued`).
-3. Independent verifier approval (`Verified`).
-4. Merchant factoring (`Factored` and funded advance).
-5. Payer settlement (`Settled`, deployed capital zero).
-6. Exact checks for token balances, protocol fee and capital-capped tranche yield.
+3. Debtor acceptance (`Acknowledged`).
+4. Separate verifier approval (`Verified`).
+5. Merchant factoring (`Factored` and funded advance).
+6. Payer settlement (`Settled`, deployed capital zero).
+7. Exact checks for token balances, protocol fee and capital-capped tranche yield.
 
 The smoke test intentionally does not wait 24 hours or withdraw freshly deposited shares. Host tests cover the withdrawal lock's boundary.
 
@@ -39,7 +40,7 @@ Never use production identities, disclose generated private keys, or overwrite a
 
 ## Connect clients
 
-Copy the new contract IDs into the SDK integration fixture and frontend `.env.example` defaults using the synchronization tooling. Rebuild the SDK, run its opt-in network test and build the frontend. Set the matching network passphrase in Freighter. The test token is issuer-controlled and is not Circle-issued USDC.
+From the repository root, run `node scripts/sync-deployment.mjs` to update the SDK fixture, frontend defaults, example environment and setup issuer. Review any existing `.env.local` overrides. Rebuild the SDK, run its opt-in network test and build the frontend. Set the matching network passphrase in Freighter. The test token is issuer-controlled and is not Circle-issued USDC.
 
 ## Operational boundaries
 

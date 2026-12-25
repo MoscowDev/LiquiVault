@@ -1,6 +1,6 @@
 # LiquiVault product month
 
-Day 1 is 16 December 2026. Day 30 is 14 January 2027. Each row spans three days. Start with contracts, integrate SDK and UI on the second day, then verify the workflow and instructions on the third. See [tasks](tasks.json) for dependencies. Estimate one cohesive commit per changed repository, subject to verification.
+Day 1 is 16 December 2026. Day 30 is 14 January 2027. Each row spans three days. Start with contracts, integrate SDK and UI on the second day, then verify the workflow and instructions on the third. See [tasks](tasks.json) for dependencies. The original repository names in the task log now correspond to directories. See the [roadmap](../ROADMAP.md) for current priorities.
 
 | Days | Contracts | SDK | App | Overview |
 |---|---|---|---|---|

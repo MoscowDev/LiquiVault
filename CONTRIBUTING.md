@@ -51,4 +51,4 @@ This checks relative Markdown links and text integrity in this repository. CI al
 
 ## Drips Wave
 
-[WAVE_ISSUES.md](WAVE_ISSUES.md) records the backlog's publication state. Participation follows the [official maintainer process](https://docs.drips.network/wave/maintainers/participating-in-a-wave/). A local label does not establish acceptance or reward eligibility. Maintainers should publish scoped issues, check applications during a Wave, and review submissions promptly. No response-time or approval guarantee is made here.
+Use the [roadmap](docs/ROADMAP.md) and [open issues](https://github.com/MoscowDev/LiquiVault/issues) to find work in this repository. Participation follows the [official maintainer process](https://docs.drips.network/wave/maintainers/participating-in-a-wave/). A local label does not establish acceptance or reward eligibility. Maintainers should publish scoped issues, check applications during a Wave, and review submissions promptly. No response-time or approval guarantee is made here.

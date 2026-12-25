@@ -1,38 +1,33 @@
-# Testnet release candidate after Wave rejection
+# Testnet release · 25 December 2026
 
-16 November 2026 update: exact published CI passed for all four repositories; commits and run URLs are in the [appeal draft](WAVE_APPLICATION.md). All nine public issue descriptions were refreshed to reflect implemented and remaining criteria. Issue states were not changed. Real Freighter and independent-person evidence remain pending; older references below to unrefreshed issue bodies describe the earlier pass.
+| Release detail | Reference |
+| --- | --- |
+| Repository | [MoscowDev/LiquiVault at cc685c3](https://github.com/MoscowDev/LiquiVault/tree/cc685c3357ddbab2ec01b62ca6b9961941c7c52a) |
+| Deployment | [unified-20261225](../liquivault-contracts/deployments/testnet.json) with contract source revision `3f26cbc`, three WASM digests and 20 signed transactions |
+| Frontend | [Public Testnet app](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) · Sites source `c9521c50b279b9f914026271b60be10a5b51df7c` |
+| Asset | `LVTEST` issued by `GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX` |
+| Checks | [Release CI and readiness](READINESS.md) · [Evidence](EVIDENCE.md) |
 
-This is development evidence for a future appeal, not an approval claim or a completed release announcement. The release candidate has no claimed outside users, external audit or completed independent wallet session.
+## Changes since November
 
-## Changes
+- Debtors accept or reject before verification. A dispute blocks financing until resolution and fresh approval. The registry rejects repeated document digests from the same merchant.
+- The debtor inbox displays escrow history and offers full repayment for active invoices.
+- The frontend installs the SDK from this checkout. Both npm audits reported zero findings at release time. Future advisories can change that result.
 
-- Frontend session generations prevent delayed reads and post-write refreshes from replacing a disconnected account's state. Wallet operations are serialized and signing rechecks the active session.
-- Redemption eligibility uses integer token/share arithmetic, per-position lock timestamps, pool pause, idle liquidity and junior coverage. Snapshots remain estimates; execution is authoritative.
-- The testnet setup page explains fee funding, the custom LVTEST asset, the lack of a public LVTEST faucet, verifier access and repayment funding. A verifier screen supports invoice inspection and authorized approval.
-- Quote assurance exercises 4,096 reproducible generated configurations across all risk tiers, conservation, separate rounding and monotonicity. Boundary tests cover invalid configuration, expiry, excessive discounts and checked overflow.
-- Registry/escrow serialization tests cover all risk/status combinations and representative fields in both directions.
-- Generated pool-loss checks exercise junior-only, exact-junior and junior-plus-senior defaults and compare recorded assets with token balances.
-- The deployment runner supports an isolated localhost lifecycle with awaited account funding, separate checkpoints and a separate local record; its full 19-transaction lifecycle passed.
-- The SDK provides a read-only preparation planner exposing network/source/sequence, simulated ledger, fee estimate and restoration keys. Manual recovery is reported explicitly; the planner does not sign or submit.
+## Verify without signing
 
-## Verification and evidence boundaries
+From the repository root with Node.js 22.13+ and npm, run
 
-18 November 2026: a fresh isolated Testnet CLI lifecycle confirmed 19 transactions, both tranche withdrawals returned `WithdrawalLocked` in Testnet simulations, and nine mocked frontend tests passed. The [run report and transaction evidence](gates/testnet-terminal-2026-11-18.md) record the results and outstanding live Freighter checks.
+```sh
+node liquivault-contracts/scripts/verify-deployment.mjs
+npm ci --prefix liquivault-sdk
+npm run example --prefix liquivault-sdk -- --testnet
+```
 
-Local verification passed 29 contract host tests, 24 SDK offline tests, 12 frontend component/unit tests and 8 Chromium browser scenarios. SDK type checking and ESM/CJS/declaration builds passed; frontend lint, type checking and static production export passed. Full npm dependency audits returned zero findings in both JavaScript repositories after the browser dependency was added.
+The first command checks the receipt offline. The last reads the pool, registry and escrow over Testnet RPC. Expect invoice `1`, status `Settled` and face value `100000000000` in base units. A Testnet reset, archived state or RPC outage can prevent live verification. Keep the original receipt intact.
 
-The [public testnet demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) was deployed successfully through Sites from frontend commit `683220de5b4d53ab1926f53ec13d66102484886a`. Its source includes the setup and verifier pages. LVTEST funding remains operator-assisted, not an implemented public faucet.
+## Upgrading from the November demo
 
-Browser fixtures emulate Freighter's window message bridge and RPC using real XDR; they do not establish live-extension signing or real ledger confirmation. Earlier signed deployment evidence remains evidence for its recorded source/WASM hashes, not a new deployment of this candidate. Final GitHub CI results must be checked for each pushed commit separately.
+Check the issuer even if your wallet already lists LVTEST. Earlier tokens belong to a different asset. Use the [wallet guide](wallet-demo.md) to add the new trustline and request funding. Existing invoice IDs and balances belong to their original contracts. The deployment did not migrate them.
 
-## Remaining release gates
-
-- Check GitHub CI for final pushed commits; local results above are separate evidence.
-- Archival/restoration now passes three times on instrumented localhost fixtures with continuous ledger ingestion. [Gate evidence](gates/README.md) records natural expiry, rejected signing, automatic restoration, confirmed withdrawal and exact balance deltas, plus all timing overrides. This supersedes the failed ledger-jump experiment and does not claim production-WASM or public-testnet recovery.
-- Complete a real Freighter lifecycle with public hashes, including token funding and authorized verifier approval.
-- Run [independent validation](VALIDATION_PLAN.md), address real feedback and record consented evidence.
-- Contributor backlog descriptions now check implemented acceptance criteria and distinguish automatic localhost recovery from unfinished manual fallback and session stress coverage. See the [current backlog](wave/README.md).
-
-Local issue drafts now include progress notes distinguishing implemented coverage from incomplete recovery/session stress work. Published issue bodies and open/closed state have not been changed automatically; review the final commits before closing or reassigning them.
-
-Submit an appeal only after meaningful changes and evidence exist beyond the rejected submission. Describe actual results and unresolved work; do not promise approval or invent activity.
+The signed lifecycle used operator-controlled accounts. It did not test withdrawal after the 24-hour lock or demonstrate third-party use. See the [deployment runbook](deployment.md) for reproduction and [archive](archive/README.md) for older releases.

@@ -6,6 +6,12 @@ An experimental invoice-factoring application on Stellar Soroban. A merchant rec
 
 **Testnet only, pre-audit.** The demonstration token is issued for testing; it is not Circle-issued USDC. Neither tranche guarantees principal or returns. The contracts record on-chain ownership; they do not establish legal title, verify commercial documents, or enforce repayment off-chain.
 
+[Five-minute tour](docs/QUICKSTART.md) · [Live Testnet app](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) · [Release notes](docs/RELEASE_CANDIDATE.md) · [Roadmap](docs/ROADMAP.md)
+
+[![Analytics dashboard showing 70,192.9419806 LVTEST in the pool after settlement](docs/images/dashboard.png)](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/dashboard)
+
+*Live Testnet app captured 25 December 2026 with the wallet disconnected. Pool totals change over time.*
+
 ## Start here
 
 The [25 December 2026 Testnet deployment](liquivault-contracts/deployments/testnet.json)
@@ -33,6 +39,12 @@ quote your experience in the appeal is optional.
 | Root | Shared design, evidence and contributor guidance | [Apache-2.0](LICENSE) |
 
 Open issues and pull requests here for all three components. Each directory retains its own license, contribution guide and dependency lockfile. GitHub Actions runs the component checks from the repository root.
+
+## How it works
+
+![LiquiVault architecture with wallet signing, RPC calls and token operations](docs/images/architecture.svg)
+
+[Explore contract responsibilities, pricing and failure paths](docs/architecture.md).
 
 ## Implemented behavior
 
@@ -94,14 +106,12 @@ For contract commands, see the [contract README](liquivault-contracts/README.md)
 
 ## Contributing
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick an open issue from the [contributor backlog](docs/wave/README.md). Issues marked `good first issue` are small and self-contained. Comment on an issue to discuss scope before starting.
+Start with the [roadmap and suggested tasks](docs/ROADMAP.md), check [open issues](https://github.com/MoscowDev/LiquiVault/issues) and follow the [contribution guide](CONTRIBUTING.md). Submit cross-component changes in a single pull request.
 
-## Project history
+## Release and validation
 
-- [Contributor backlog and Drips submission notes](WAVE_ISSUES.md)
-- [Stellar Wave appeal draft](docs/WAVE_APPLICATION.md)
-- [Repair history](docs/REPAIR_NOTES.md)
-- [Testnet release candidate](docs/RELEASE_CANDIDATE.md)
-- [Independent validation protocol](docs/VALIDATION_PLAN.md)
+- [Current Testnet release](docs/RELEASE_CANDIDATE.md) and [readiness checks](docs/READINESS.md)
+- [Independent validation protocol](docs/VALIDATION_PLAN.md) and [Wave appeal draft](docs/WAVE_APPLICATION.md)
+- [Historical reports and receipts](docs/archive/README.md)
 
 SEP-10/KYB, SEP-24, historical APY/default-rate analytics and production underwriting infrastructure are not implemented. Test results establish the exercised behavior, not an independent security audit or a guarantee of Drips approval.

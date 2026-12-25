@@ -6,10 +6,10 @@ This walkthrough uses the current issuer-controlled **LVTEST** asset and repaire
 
 1. Install/unlock the Varial wallet extension (formerly Freighter; the app still connects through the Freighter API) and select Stellar testnet with passphrase `Test SDF Network ; September 2015`.
 2. Fund its public account through Stellar Friendbot. XLM pays network fees; Friendbot does not supply LVTEST.
-3. Add a trustline for the `testUsdcAsset` code and issuer in the [deployment record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json). Approve the trustline in the wallet. Alternatively, run `node scripts/prepare-wallet-trustline.mjs <public key>` from this repository (with the sibling `liquivault-sdk` checkout installed) to print an unsigned changeTrust XDR, then sign and submit it with your wallet; the script never signs or submits. Never paste the wallet seed into an issue, application, browser form or repository.
+3. Add a trustline for the `testUsdcAsset` code and issuer in the [deployment record](../liquivault-contracts/deployments/testnet.json). Approve the trustline in the wallet. Alternatively, run `node scripts/prepare-wallet-trustline.mjs <public key>` from this repository (after `npm ci --prefix liquivault-sdk`) to print an unsigned changeTrust XDR, then sign and submit it with your wallet; the script never signs or submits. Never paste the wallet seed into an issue, application, browser form or repository.
 4. Obtain test tokens from the deployment's test issuer. If you created your own deployment, its isolated admin alias is available in the ignored CLI config directory. A public record does not grant access to its issuer key.
 
-From a contracts checkout whose own deployment runner created the keys:
+Only the deployment operator can run this command. From `liquivault-contracts/` on the machine where the deployment runner created the keys, use
 
 ```sh
 stellar --config-dir .stellar/proofs/<run-id>/config contract invoke \
@@ -23,17 +23,17 @@ That mints 10,000 test tokens using seven decimals. Replace public IDs with your
 
 The [hosted testnet demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) includes `/setup` instructions and a `/verifier` screen. After inspecting an invoice by ID, connect the configured verifier/admin wallet to approve it; the registry checks that role on-chain. Funding and verifier access are operator-assisted. The hosted demo does not expose an issuer/verifier private key or provide a public token faucet.
 
-Follow the [frontend setup](https://github.com/MoscowDev/liquivault-frontend#readme), copy its environment example and start the server. Connect Freighter. A missing wallet, rejected access or wrong network should show an error and leave the wallet disconnected.
+Follow the [frontend setup](../liquivault-frontend/README.md), copy its environment example and start the server. Connect Freighter. A missing wallet, rejected access or wrong network should show an error and leave the wallet disconnected.
 
 For a small demonstration, change the form's sample amount to 1,000 test tokens, deposit into either tranche and approve the prepared transaction. Wait for a confirmed ledger and refreshed balance. The full position in that tranche is now locked for 24 hours; topping up resets that lock. Do not treat an arithmetic withdrawal preview as authorization.
 
 Mint a 1,000-test-token invoice with a distinct debtor account, future maturity and reference. Select a synthetic invoice file to compute its SHA-256 digest locally or paste the 64-character hexadecimal digest. Replace any larger sample amount in the form. The result must be **Issued**. The verifier/admin must inspect the underlying test data and approve separately after debtor acceptance.
 
-**Duplicate registration.** On a fresh deployment of the updated registry, repeat the mint with the same merchant and file. Even with a different reference, expect `DuplicateDocument` (registry error 12) and no second invoice. If the first attempt timed out, check its transaction hash on Testnet and locate the original invoice before retrying.
+**Duplicate registration.** On the December deployment, repeat the mint with the same merchant and file. Even with a different reference, expect `DuplicateDocument` (registry error 12) and no second invoice. If the first attempt timed out, check its transaction hash on Testnet and locate the original invoice before retrying.
 
 The registry checks the exact digest per merchant. Another merchant can submit the same digest, and re-exporting a file can change its digest even when the invoice looks identical. Earlier records have no automatic backfill. Verifiers still need to check whether the underlying receivable has already been submitted or financed.
 
-On a fresh deployment of the updated contracts, reconnect with the named debtor wallet and visit /debtor. Check the document digest, amount, currency, merchant and maturity before accepting. Verify that the status becomes **Acknowledged**. Use a second synthetic document to test rejection. A rejected invoice must remain ineligible for verification and financing. Older hosted builds and receipts predate these checks.
+On the December deployment, reconnect with the named debtor wallet and visit /debtor. Check the document digest, amount, currency, merchant and maturity before accepting. Verify that the status becomes **Acknowledged**. Use a second synthetic document to test rejection. A rejected invoice must remain ineligible for verification and financing. November builds and receipts predate these checks.
 
 For a deployment you control, the equivalent acceptance command is
 

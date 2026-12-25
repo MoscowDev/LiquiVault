@@ -1,10 +1,10 @@
 # Wallet and independent-feedback session worksheet
 
-Status: blank preparation material, not completed evidence. Copy into private notes for the actual session. Publish only consented information. Leave docs/gates/status.json unchanged until actual evidence is available.
+Use the blank fields for a new session. The November notes below describe a separate wallet transfer. Copy into private notes for the actual session. Publish only consented information. Leave docs/gates/status.json unchanged until actual evidence is available.
 
 ## Real Freighter session
 
-See the [18 November terminal evidence](gates/testnet-terminal-2026-11-18.md) for the signed CLI lifecycle, redemption-lock simulations and mocked frontend results. Use this worksheet to capture the separate live browser observations.
+For the current contract IDs, use the [December deployment](../liquivault-contracts/deployments/testnet.json). See the historical [18 November terminal evidence](gates/testnet-terminal-2026-11-18.md) for the signed CLI lifecycle, redemption-lock simulations and mocked frontend results. Use this worksheet to capture the separate live browser observations.
 
 - Date/time and operator:
 - Testnet public G-address (never a secret):
@@ -14,6 +14,7 @@ See the [18 November terminal evidence](gates/testnet-terminal-2026-11-18.md) fo
 - Fee funding, LVTEST trustline/funding result:
 - Deposit: amount/tranche, before/after balances, confirmed hash/ledger:
 - Mint: synthetic reference, amount, maturity, invoice ID, confirmed hash/ledger:
+- Debtor acceptance, hash and Acknowledged status:
 - Separate authorized verification: confirmed hash/ledger and Verified status:
 - Factor: quote, actual advance, confirmed hash/ledger and Factored status:
 - Repay: face-value funding, confirmed hash/ledger and Settled status:

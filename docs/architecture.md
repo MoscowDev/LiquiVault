@@ -2,23 +2,19 @@
 
 LiquiVault has a Next.js frontend, a TypeScript SDK and three Soroban contracts. [Known limitations](KNOWN_LIMITATIONS.md) and [security assumptions](SECURITY.md) apply throughout.
 
-```mermaid
-flowchart LR
-  Wallet[Freighter] --> UI[Frontend]
-  UI --> SDK[TypeScript SDK]
-  SDK --> Registry[Invoice registry]
-  SDK --> Escrow[Factoring escrow]
-  SDK --> Pool[Liquidity pool]
-  Escrow --> Registry
-  Escrow --> Pool
-  Pool --> Token[Configured SEP-41 token]
-```
+![Wallet, SDK and RPC calls to the registry, escrow, liquidity pool and LVTEST contract](images/architecture.svg)
+
+The wallet signs locally. Stellar RPC simulates and submits calls to Soroban. Escrow coordinates the registry and pool so an advance cannot be recorded without its corresponding transfer.
 
 ## Registry
 
 `mint_invoice` records merchant, debtor, currency, positive `i128` face value, future `u64` maturity, `BytesN<32>` metadata commitment, invoice number and risk tier. IDs are `u64`. The configured verifier or admin alone can verify. Ownership and status constrain factoring; only the configured escrow can mark a record factored, settled or defaulted.
 
-States are `Issued -> Verified -> Factored -> Settled | Defaulted`. Ownership transfers for unfactored records are separate from status transitions. A metadata commitment is not document verification or protection against minting another record representing the same invoice.
+The successful path is `Issued → Acknowledged → Verified → Factored → Settled`. A funded invoice can instead become `Defaulted` after the grace period.
+
+- A debtor can reject an issued invoice. The resulting `Rejected` state is final.
+- A debtor can dispute an acknowledged or verified invoice before financing. Resolution either cancels it or returns it to `Issued` for fresh debtor acceptance and verification.
+- Each merchant can register an exact document digest only once. A different file or merchant may still represent the same underlying receivable. Commercial checks remain off-chain.
 
 ## Escrow and pricing
 

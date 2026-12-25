@@ -1,6 +1,8 @@
+> Archived November record. See [current readiness](../READINESS.md) for the unified repository.
+
 # Contributor backlog
 
-The [backlog index](docs/wave/README.md) lists every published issue with its current status. Issue bodies are generated from [docs/wave/issues.json](docs/wave/issues.json); returned URLs are recorded in [docs/wave/published.json](docs/wave/published.json).
+The [backlog index](wave/README.md) lists every published issue with its current status. Issue bodies are generated from [docs/archive/wave/issues.json](wave/issues.json); returned URLs are recorded in [docs/archive/wave/published.json](wave/published.json).
 
 ## Current state (25 November 2026)
 
