@@ -71,7 +71,7 @@ On a fresh registry, a merchant can mint a given 32-byte document hash once, eve
 
 ### Debtor review
 
-Deploy the updated registry and escrow together on a fresh instance. Historical records lack debtor index entries and prior approvals do not establish consent. The published Testnet receipts predate this flow.
+Deploy the updated registry and escrow together on a fresh instance. Historical records lack debtor index entries and prior approvals do not establish consent. The [December Testnet record](deployments/testnet.json) includes debtor acceptance before verification.
 
 Use get_debtor_invoices(debtor, offset) for ten IDs at a time, newest first. The named debtor signs respond_invoice(debtor, invoice_id, accept) once per review cycle. Acceptance before maturity sets Acknowledged (5). Rejection sets Rejected (6) permanently. A separate verifier or admin must approve before factoring. A wallet signature proves control of the address supplied by the merchant. Check the debtor's identity and the underlying obligation independently.
 

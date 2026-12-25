@@ -34,11 +34,11 @@ export default function SetupPage() {
           LVTEST. Confirm the issuer with the deployment operator.
           {STELLAR_CONFIG.network.toUpperCase() === "TESTNET" &&
             STELLAR_CONFIG.contracts.usdcToken ===
-              "CC43CHMG22M22GZXMOP37252ZJGXMBDGV575X3SO5EQKVSB5WNP2N3MC" && (
+              "CDN2U4UCDFKIGLUAEN6NX2WNVFOTVC6TVWVLAATNTGVS3BMQ2VMCJGO4" && (
               <span className="block">
                 Expected Testnet issuer{" "}
                 <code className="break-all">
-                  GCW7P2SWHLMTSQM3BGBB4NO7RPC2FJPQIBKGUL373WMYU3GZU4WJB2U7
+                  GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX
                 </code>
               </span>
             )}

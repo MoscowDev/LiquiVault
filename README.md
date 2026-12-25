@@ -8,6 +8,17 @@ An experimental invoice-factoring application on Stellar Soroban. A merchant rec
 
 ## Start here
 
+The [25 December 2026 Testnet deployment](liquivault-contracts/deployments/testnet.json)
+completed 20 signed transactions. Invoice 1 settled at ledger 6434504 after
+debtor acceptance and separate verifier approval. The hosted app uses the new
+contracts. Check the issuer on **Testnet setup** before adding LVTEST.
+Balances from a different issuer cannot fund this deployment.
+
+**Try the app and [share feedback](https://github.com/MoscowDev/LiquiVault/issues/new?template=testnet-feedback.md).**
+Start with Testnet setup. A failed connection or confusing instruction is
+useful to report. Use synthetic data and omit wallet secrets. Permission to
+quote your experience in the appeal is optional.
+
 - **Try LiquiVault.** Open the [hosted Testnet demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) and follow the [wallet walkthrough](docs/wallet-demo.md) for LVTEST funding, deposits, and verifier approval.
 - **Run the checks.** Follow the [contract checks](liquivault-contracts/README.md), [SDK checks](liquivault-sdk/README.md), or [frontend setup](liquivault-frontend/README.md). From the repository root, run `node scripts/check-docs.mjs`.
 - **Verify the results.** Open the [evidence index](docs/EVIDENCE.md#current-evidence) for the signed Testnet lifecycle, live wallet session, and external tester's transfer.
@@ -26,7 +37,7 @@ Open issues and pull requests here for all three components. Each directory reta
 ## Implemented behavior
 
 1. A merchant mints an invoice in `Issued` status with debtor, token, amount, maturity and a SHA-256 document commitment.
-2. The named debtor accepts or permanently rejects the invoice. Only an `Acknowledged` invoice can become `Verified` through a separate verifier or admin. This workflow requires the new registry and escrow. The hosted demo and historical receipts predate it.
+2. The named debtor accepts or permanently rejects the invoice. Only an `Acknowledged` invoice can become `Verified` through a separate verifier or admin. The November receipts predate this requirement.
 3. The merchant factors a verified, unexpired invoice. Escrow updates the registry and sends the pool-funded net advance atomically.
 4. Any authorized payer can repay the face value. The pool recovers the advance and divides the discount into treasury and LP yield.
 5. After maturity plus the configured grace period, the escrow admin can default an unpaid advance. Junior assets absorb losses first; senior assets absorb the remainder.

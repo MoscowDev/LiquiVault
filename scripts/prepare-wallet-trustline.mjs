@@ -7,7 +7,7 @@
 // (it provides @stellar/stellar-sdk). The asset is read from the sibling
 // liquivault-contracts deployment record when present.
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -22,10 +22,8 @@ if (!address || !StrKey.isValidEd25519PublicKey(address)) {
   process.exit(2);
 }
 
-// Fallback matches deployments/testnet.json at the time of writing.
-let assetSpec = 'LVTEST:GCW7P2SWHLMTSQM3BGBB4NO7RPC2FJPQIBKGUL373WMYU3GZU4WJB2U7';
 const record = resolve(root, 'liquivault-contracts/deployments/testnet.json');
-if (existsSync(record)) assetSpec = JSON.parse(readFileSync(record, 'utf8')).testUsdcAsset ?? assetSpec;
+const assetSpec = JSON.parse(readFileSync(record, 'utf8')).testUsdcAsset;
 const [code, issuer] = assetSpec.split(':');
 assert.ok(code && StrKey.isValidEd25519PublicKey(issuer), `Unexpected asset ${assetSpec}`);
 

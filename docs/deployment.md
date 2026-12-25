@@ -2,7 +2,7 @@
 
 The authoritative public record is [contracts/deployments/testnet.json](../liquivault-contracts/deployments/testnet.json). It contains network, public contract/account IDs, time, execution output and, for new deployments, source/WASM provenance and transaction hashes. It contains no private keys.
 
-The October 2026 deployment predates the tranche/accounting repairs and is retained in the dated historical record. The current record identifies the repaired source/WASM and 19 confirmed setup/lifecycle transactions. Do not reuse the historical addresses to claim the new protections. The historical 10,000-token invoice returned 9,785.6179288 to the merchant; settlement yielded 192.9438641 to LPs and 21.4382071 to treasury. Older prose overstated that yield by ten times; raw integer records are authoritative.
+The October 2026 deployment predates the tranche/accounting repairs and is retained in the dated historical record. The current record identifies the repaired source/WASM and 20 confirmed setup and lifecycle transactions including debtor acknowledgment. Do not reuse the historical addresses to claim the new protections. The historical 10,000-token invoice returned 9,785.6179288 to the merchant; settlement yielded 192.9438641 to LPs and 21.4382071 to treasury. Older prose overstated that yield by ten times; raw integer records are authoritative.
 
 ## Prerequisites
 

@@ -6,14 +6,25 @@ assert.equal(record.smokeTest.assertionsPassed, true);
 assert.match(record.provenance.contractSourceCommit, /^[0-9a-f]{40}$/);
 for (const value of Object.values(record.provenance.wasmSha256)) assert.match(value, /^[0-9a-f]{64}$/);
 for (const value of Object.values(record.contracts)) assert.match(value, /^C[A-Z2-7]{55}$/);
-assert.ok(record.transactions.length >= 19);
+assert.ok(record.transactions.length >= 20);
 assert.equal(new Set(record.transactions.map(tx => tx.hash)).size, record.transactions.length);
 for (const tx of record.transactions) {
   assert.match(tx.hash, /^[0-9a-f]{64}$/);
   assert.ok(Number.isSafeInteger(tx.ledger) && tx.ledger > 0);
 }
-for (const step of ['mint-invoice', 'verify-invoice', 'factor-invoice', 'settle-invoice']) {
-  assert.ok(record.transactions.some(tx => tx.step === step));
+assert.equal(new Set(['merchant', 'debtor', 'verifier'].map(role => record.accounts[role])).size, 3);
+let previousLedger = 0;
+for (const [step, role] of [
+  ['mint-invoice', 'merchant'],
+  ['acknowledge-invoice', 'debtor'],
+  ['verify-invoice', 'verifier'],
+  ['factor-invoice', 'merchant'],
+  ['settle-invoice', 'debtor'],
+]) {
+  const tx = record.transactions.find(item => item.step === step);
+  assert.ok(tx && tx.ledger > previousLedger, step);
+  assert.equal(tx.source, record.accounts[role], step);
+  previousLedger = tx.ledger;
 }
 const proof = record.smokeTest;
 const quote = proof.factoringQuote;

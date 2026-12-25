@@ -29,14 +29,14 @@ npm run dev
 
 On PowerShell, use `Copy-Item .env.example .env.local`. Open http://localhost:3000. Rebuild the local SDK after changing its source.
 
-Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Defaults must match the [current deployment record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json). Do not use older immutable deployments to claim the current contract protections. Install/unlock Freighter, select the configured testnet and use a funded account with test tokens for writes.
+Configure RPC URL, network passphrase and four contract IDs in `.env.local`. Defaults must match the [current deployment record](https://github.com/MoscowDev/LiquiVault/blob/main/liquivault-contracts/deployments/testnet.json). Do not use older immutable deployments to claim the current contract protections. Install/unlock Freighter, select the configured testnet and use a funded account with test tokens for writes.
 
 ## What the application does
 
 - Starts disconnected; missing Freighter and network/account mismatches produce errors.
 - Reads real balances/positions and the connected merchant's invoices.
 - Uses escrow's quote preview, including origination fees and current configuration.
-- Mints invoices as `Issued`; the named debtor accepts or permanently rejects in `/debtor`. A separate verifier/admin must approve an acknowledged invoice before factoring. Configure a fresh registry and escrow with debtor support. The historical deployment predates these calls. The frontend uses the generic transaction builder and numeric status fallback in `lib/debtor.ts`.
+- Mints invoices as `Issued`; the named debtor accepts or permanently rejects in `/debtor`. A separate verifier/admin must approve an acknowledged invoice before factoring. The December Testnet deployment includes debtor support. The frontend uses the generic transaction builder and numeric status fallback in `lib/debtor.ts`.
 - Prepares and signs transactions through the SDK, waits for confirmation and refreshes reads. Rejections do not generate fake balances or hashes.
 - Shows the failing stage and contract error code from SDK typed errors. If submission or confirmation is interrupted, it shows the submitted hash with a Stellar Expert lookup link and asks you to check it before retrying; an unknown outcome is never shown as success.
 - Refreshes snapshots every 30 seconds. Activity shows confirmed writes in this session only.

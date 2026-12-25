@@ -4,6 +4,24 @@ This page distinguishes source verification from network execution. It does not 
 
 ## Current evidence
 
+### 25 December 2026 · Unified Testnet release
+
+The [deployment record](../liquivault-contracts/deployments/testnet.json)
+contains 20 confirmed transactions, source hashes and WASM digests. Separate
+operator-controlled accounts issued invoice 1, accepted it at ledger 6434498,
+verified it at 6434500, factored it at 6434502 and settled it at 6434504.
+The 10,000 LVTEST payment covered a 9,785.6200216 advance, 192.9419806 of LP
+yield and a 21.4379978 treasury payment. Deployed capital returned to zero.
+Run `node liquivault-contracts/scripts/verify-deployment.mjs` to check the
+record. The standalone SDK also read the settled registry and escrow records.
+
+The [hosted frontend](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site)
+was published from Sites commit `c9521c50b279b9f914026271b60be10a5b51df7c`.
+The static export contained all four new contract IDs and the new issuer.
+The signed run used the CLI. Independent app feedback is still pending.
+
+### Earlier sessions
+
 | Run | Source revision or environment | Verified result | Receipt |
 | --- | --- | --- | --- |
 | 18 Nov 2026 signed CLI lifecycle | Isolated Stellar Testnet deployment from contracts commit `4955e9566d6e07a2dc05f1d831bda616df384fb5` | 19 confirmed transactions. The invoice settled and deployed capital returned to zero. | [Run report](gates/testnet-terminal-2026-11-18.md) · [Hashes and WASM digests](gates/testnet-terminal-2026-11-18.json) |
@@ -26,16 +44,16 @@ These counts describe that dated baseline. New dependency upgrades and subsequen
 
 ## Current CI
 
-- [Contracts](https://github.com/MoscowDev/liquivault-contracts/actions/workflows/ci.yml)
-- [SDK](https://github.com/MoscowDev/liquivault-sdk/actions/workflows/ci.yml)
-- [Frontend](https://github.com/MoscowDev/liquivault-frontend/actions/workflows/ci.yml)
+- [Contracts](https://github.com/MoscowDev/LiquiVault/actions/workflows/contracts.yml)
+- [SDK](https://github.com/MoscowDev/LiquiVault/actions/workflows/sdk.yml)
+- [Frontend](https://github.com/MoscowDev/LiquiVault/actions/workflows/frontend.yml)
 - [Documentation](https://github.com/MoscowDev/LiquiVault/actions/workflows/ci.yml)
 
 Contract CI requests cdylib artifacts explicitly. SDK CI builds during installation and checks types/tests. Frontend CI prepares the sibling SDK before installation and runs lint/tests/build. A green badge is not a dependency or contract security audit.
 
-## Repaired signed deployment
+## Historical deployment from 11 November 2026
 
-A new signed proof completed at 2026-11-11T12:46:02.708Z from contract-source commit `5b6e97425522ee73f825820b196a633c89a8fa15`. The [public record](https://github.com/MoscowDev/liquivault-contracts/blob/main/deployments/testnet.json) contains 19 confirmed transaction hashes/ledgers, per-file source hashes and three WASM hashes. Assertions verify the independent verifier, invoice lifecycle, merchant advance, treasury balance, capital-capped tranche yield and zero deployed capital after settlement.
+A new signed proof completed at 2026-11-11T12:46:02.708Z from contract-source commit `5b6e97425522ee73f825820b196a633c89a8fa15`. The [public record](../liquivault-contracts/deployments/testnet-2026-11-11.json) contains 19 confirmed transaction hashes/ledgers, per-file source hashes and three WASM hashes. Assertions verify the independent verifier, invoice lifecycle, merchant advance, treasury balance, capital-capped tranche yield and zero deployed capital after settlement.
 
 - usdcToken: `CC43CHMG22M22GZXMOP37252ZJGXMBDGV575X3SO5EQKVSB5WNP2N3MC`
 - invoiceRegistry: `CBDSCLBEEYQ67BWY4SPTGGMS7GTGYAXKG5E2C6XLQZVA44LLOF72IZWU`
