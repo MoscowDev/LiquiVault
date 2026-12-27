@@ -153,6 +153,8 @@ export interface ContractAddresses {
 }
 
 export interface LiquiVaultConfig {
+  /** Runs synchronously after signature validation. Throw to prevent broadcast. */
+  beforeSubmit?: (hash: string) => void;
   network: NetworkConfig;
   contracts: ContractAddresses;
 }

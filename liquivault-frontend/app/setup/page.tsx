@@ -1,9 +1,35 @@
 import Link from "next/link";
 import { STELLAR_CONFIG } from "@/lib/sdk";
 export default function SetupPage() {
+  const receipt = JSON.parse(
+    process.env.NEXT_PUBLIC_RECEIPT_CONTRACTS || "null",
+  );
+  const { contracts, network, networkPassphrase } = STELLAR_CONFIG;
+  const matches =
+    receipt &&
+    network.toUpperCase() === "TESTNET" &&
+    networkPassphrase === "Test SDF Network ; September 2015" &&
+    receipt.invoiceRegistry === contracts.invoiceAsset &&
+    receipt.liquidityPool === contracts.liquidityPool &&
+    receipt.factoringEscrow === contracts.escrowRouting &&
+    receipt.usdcToken === contracts.usdcToken;
   return (
     <article className="max-w-3xl space-y-6">
       <h1 className="text-3xl font-bold">Try LiquiVault on testnet</h1>
+      <dl className="rounded-lg border border-slate-700 p-4 space-y-1 break-all">
+        <dt className="text-slate-400">Frontend revision</dt>
+        <dd className="font-mono text-sm">
+          {process.env.NEXT_PUBLIC_BUILD_REVISION || "Unavailable"}
+        </dd>
+        <dt className="text-slate-400">Deployment ID</dt>
+        <dd className="font-mono text-sm">
+          {matches
+            ? process.env.NEXT_PUBLIC_RECEIPT_ID || "Unavailable"
+            : receipt
+              ? "Configuration differs from Testnet receipt"
+              : "Unavailable"}
+        </dd>
+      </dl>
       <p>
         This prototype explores advances against invoice commitments on Stellar.
         A configured verifier approves invoices; a pool finances advances and
@@ -94,9 +120,10 @@ export default function SetupPage() {
         ))}
       </dl>
       <p>
-        Refreshes are snapshots. If submission or confirmation is interrupted,
-        inspect the transaction hash before retrying; an uncertain response does
-        not mean the write failed.
+        If repayment is interrupted, reopen the invoice in the same browser
+        profile and check the saved transaction hash. Keep site data intact.
+        An unavailable result can still confirm. For other wallet actions,
+        save the hash and verify it before retrying.
       </p>
       <p>
         <a

@@ -1,4 +1,5 @@
 "use client";
+import { PaymentGuard } from "@/components/PaymentGuard";
 import { useEffect, useState } from "react";
 import { useWallet } from "@/context/WalletContext";
 import { createSDK, STELLAR_CONFIG } from "@/lib/sdk";
@@ -257,19 +258,21 @@ function Repayment({
             Repayment transfers the full invoice amount shown above from your
             connected wallet.
           </p>
-          <Button
-            disabled={isSigning}
-            onClick={async () => {
-              try {
-                await settleInvoice(row.invoiceId, row.faceValue);
-                refresh();
-              } catch {
-                // The wallet reports rejected signatures and unknown outcomes.
-              }
-            }}
-          >
-            Repay in full
-          </Button>
+          <PaymentGuard id={row.invoiceId}>
+            <Button
+              disabled={isSigning}
+              onClick={async () => {
+                try {
+                  await settleInvoice(row.invoiceId, row.faceValue);
+                  refresh();
+                } catch {
+                  // The wallet reports rejected signatures and unknown outcomes.
+                }
+              }}
+            >
+              Repay in full
+            </Button>
+          </PaymentGuard>
         </>
       )}
     </div>

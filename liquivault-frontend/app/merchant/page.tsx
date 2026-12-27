@@ -1,4 +1,5 @@
 "use client";
+import { PaymentGuard } from "@/components/PaymentGuard";
 
 import React, { useState } from "react";
 import {
@@ -413,18 +414,20 @@ export default function MerchantPage() {
                           Factor for {formatUSDC(previewQuote.netPayoutUsdc)}
                         </Button>
                       ) : inv.status === "Factored" ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            void settleInvoice(inv.id).catch(() => {});
-                          }}
-                          disabled={isSigning}
-                          className="gap-1.5 border-sky-500/40 text-sky-300 hover:bg-sky-500/15"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Repay Invoice
-                        </Button>
+                        <PaymentGuard id={inv.id}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              void settleInvoice(inv.id).catch(() => {});
+                            }}
+                            disabled={isSigning}
+                            className="gap-1.5 border-sky-500/40 text-sky-300 hover:bg-sky-500/15"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Repay Invoice
+                          </Button>
+                        </PaymentGuard>
                       ) : (
                         <span className="text-xs font-mono text-slate-500">
                           {inv.status === "Issued"

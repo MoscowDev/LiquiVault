@@ -42,6 +42,9 @@ jobs:
             cargo rustc -p $c --crate-type cdylib --target wasm32v1-none --release
           done
           ls -la target/wasm32v1-none/release/*.wasm
+      - name: Check WASM against the signed deployment
+        if: github.event_name == 'push'
+        run: node ../scripts/check-release.mjs --wasm
       - name: Retain reviewable WASM artifacts
         uses: actions/upload-artifact@v4
         with:

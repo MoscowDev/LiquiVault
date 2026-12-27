@@ -94,6 +94,7 @@ export interface WalletContextType {
 }
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
+import { submitPayment } from "@/lib/repayment";
 const sdk = createSDK();
 const emptyAccount: Pick<
   WalletContextType,
@@ -472,8 +473,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       faceValue === undefined
         ? (invoices.find((i) => i.id === id)?.amountUsdc ?? 0)
         : fromUnits(faceValue),
-      () =>
-        sdk.factoringEscrow.settleInvoice(requireAddress(), BigInt(id), sign),
+      () => submitPayment(requireAddress(), id, sign),
       id.toString(),
     );
   };

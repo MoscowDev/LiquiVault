@@ -39,8 +39,9 @@ export function quoteForUI(
     netPayoutUsdc: fromUnits(q.netPayout),
   };
 }
-export function createSDK() {
+export function createSDK(beforeSubmit?: (hash: string) => void) {
   return new LiquiVaultSDK({
+    beforeSubmit,
     network: {
       network: "testnet",
       rpcUrl: STELLAR_CONFIG.rpcUrl,

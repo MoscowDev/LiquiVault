@@ -229,6 +229,7 @@ it("does not sign after preparation failure or report failed submission as succe
 });
 
 it("preserves the locally computed hash when the submission response is lost", async () => {
+  const beforeSubmit = vi.fn();
   const tx = transaction();
   const server = {
     prepareTransaction: vi.fn().mockResolvedValue(tx),
@@ -239,7 +240,7 @@ it("preserves the locally computed hash when the submission response is lost", a
   ).join("");
   await expect(
     new StellarRpcHelper(
-      config,
+      { ...config, beforeSubmit },
       server as unknown as rpc.Server,
     ).executeContractCall(tx.toXDR(), async (encoded) => encoded),
   ).rejects.toMatchObject({
@@ -248,6 +249,8 @@ it("preserves the locally computed hash when the submission response is lost", a
     txHash: expectedHash,
     outcomeUnknown: true,
   });
+  expect(beforeSubmit).toHaveBeenCalledWith(expectedHash);
+  expect(beforeSubmit).toHaveBeenCalledBefore(server.sendTransaction);
 });
 
 it("preserves the accepted hash when confirmation is interrupted", async () => {

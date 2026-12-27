@@ -1,4 +1,34 @@
-# Testnet release · 25 December 2026
+# Upcoming Testnet candidate
+
+This frontend and SDK update targets the existing signed deployment
+`unified-20261225`. It introduces no new contract or asset. The public app
+and receipt below describe the December release until a new build is published.
+
+The setup page reports the Git revision and checks all four contract addresses
+against the receipt. Both repayment views store the transaction hash locally
+before broadcast. Reopen the invoice in the same browser profile to check it.
+An unresolved lookup blocks another payment. A failed lookup due to network
+loss is inconclusive. A ledger failure enables an explicit retry. Browser
+storage does not transfer between devices or origins.
+
+## Candidate verification
+
+Use a clean checkout with Node 22 and Rust 1.99.1 including `wasm32v1-none`.
+Follow the SDK, frontend and contracts workflows. After building all three
+WASM files and the static export, run these checks from the repository root.
+
+```sh
+node liquivault-contracts/scripts/verify-deployment.mjs
+node scripts/check-release.mjs --wasm
+node scripts/check-release.mjs
+npm run test:consumer --prefix liquivault-sdk
+npm run test:browser --prefix liquivault-frontend
+```
+
+Before publishing, record the clean revision, browser results and receipt ID.
+After publication compare the hosted setup page with the verified export.
+
+## Testnet release · 25 December 2026
 
 | Release detail | Reference |
 | --- | --- |

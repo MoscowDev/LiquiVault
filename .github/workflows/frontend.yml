@@ -40,3 +40,5 @@ jobs:
         run: npm run test:browser
       - name: Build
         run: npm run build
+      - name: Verify exported setup metadata
+        run: node ../scripts/check-release.mjs

@@ -319,6 +319,7 @@ export class StellarRpcHelper {
     const localHash = Array.from(signed.hash(), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join("");
+    this.config.beforeSubmit?.(localHash);
     const submitted = await this.server
       .sendTransaction(signed)
       .catch((error: unknown) => {
