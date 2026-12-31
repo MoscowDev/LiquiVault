@@ -9,7 +9,7 @@ Three experimental Soroban contracts for invoice factoring: `invoice_registry`, 
 
 The assurance suite runs with `cargo test -p factoring_escrow assurance --locked`. A fixed seed (`0x4c49515549564155`) generates 4,096 quote configurations across all three risk tiers, checking conservation, rounding and monotonicity. Additional tests cover expiry/configuration/overflow boundaries and registry/escrow wire round trips. Pool tests exercise 32 generated default allocations and verify first-loss order, total-asset conservation and token balances. Host authorization remains mocked where the test explicitly enables it; this is not an independent audit or network archival test.
 
-Use a current Rust toolchain and install the target:
+Use Rust 1.99.1 and Stellar CLI 30.1.0. SDK 30 requires the CLI build step for the contract specification. Install the target:
 
 ```sh
 rustup target add wasm32v1-none
@@ -17,7 +17,7 @@ cargo test --workspace --locked
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -A clippy::inconsistent_digit_grouping -A clippy::too_many_arguments -D warnings
 for c in invoice_registry liquidity_pool factoring_escrow; do
-  cargo rustc -p "$c" --crate-type cdylib --target wasm32v1-none --release --locked
+  stellar contract build --locked --package "$c"
 done
 ```
 

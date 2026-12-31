@@ -42,6 +42,14 @@ async function jsonFetch(url, options) {
   if (!response.ok) throw new Error(`HTTP ${response.status} at ${url.split('?')[0]}`);
   return response.json();
 }
+async function rpc(method, params = {}) {
+  const reply = await jsonFetch(rpcUrl, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+  });
+  assert.ok(reply.result, JSON.stringify(reply.error));
+  return reply.result;
+}
 async function latestTx(address) {
   const page = await jsonFetch(`${horizonUrl}/accounts/${address}/transactions?order=desc&limit=1`);
   return page._embedded.records[0];
@@ -51,7 +59,13 @@ async function confirmedTx(address, previousHash) {
     const tx = await latestTx(address);
     if (tx?.source_account === address && tx.hash !== previousHash) {
       assert.equal(tx.successful, true, 'Ledger transaction failed');
-      return { hash: tx.hash, ledger: tx.ledger, source: address };
+      if (!local) {
+        const receipt = await rpc('getTransaction', { hash: tx.hash });
+        if (receipt.status === 'NOT_FOUND') { await sleep(1000); continue; }
+        assert.equal(receipt.status, 'SUCCESS');
+        assert.equal(receipt.ledger, tx.ledger);
+      }
+      return { timestamp: tx.created_at, hash: tx.hash, ledger: tx.ledger, source: address };
     }
     await sleep(1000);
   }
@@ -88,6 +102,11 @@ function collectSources(directory) {
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const sourceFiles = [...collectSources(join(root, 'contracts')), join(root, 'Cargo.toml'), join(root, 'Cargo.lock')]
   .sort().map(path => ({ path: relative(root, path).replaceAll('\\', '/'), sha256: sha256(readFileSync(path)) }));
+if (!local) {
+  assert.equal(execute('git', ['status', '--porcelain', '--', 'contracts', 'Cargo.toml', 'Cargo.lock']).stdout, '',
+    'Commit the tested contract sources before producing a public receipt.');
+  assert.match(execute(cli, ['--version']).stdout, /^stellar 30\.1\.0\b/);
+}
 const sourceDigest = sha256(JSON.stringify(sourceFiles));
 if (progress.sourceDigest && progress.sourceDigest !== sourceDigest) throw new Error('Contract sources changed during a checkpointed deployment; use a new run ID.');
 progress.sourceDigest = sourceDigest;
@@ -95,7 +114,12 @@ save();
 
 for (const name of ['invoice_registry', 'liquidity_pool', 'factoring_escrow']) {
   console.log(`Build ${name}`);
-  execute('cargo', ['rustc', '-p', name, '--crate-type', 'cdylib', '--target', 'wasm32v1-none', '--release', '--locked']);
+  stellar(['contract', 'build', '--locked', '--package', name]);
+}
+const info = local ? null : await rpc('getNetwork');
+if (!local) {
+  assert.equal(info.passphrase, 'Test SDF Network ; September 2015');
+  assert.equal(Number(info.protocolVersion), 30);
 }
 const accounts = {};
 if (local) stellar(['network', 'add', network, '--rpc-url', rpcUrl, '--network-passphrase', 'Standalone Network ; February 2017']);
@@ -107,6 +131,12 @@ for (const alias of ['admin', 'verifier', 'treasury', 'merchant', 'debtor', 'lp'
   if (existing.status !== 0) stellar(['keys', 'generate', alias, '--network', 'testnet']);
   accounts[alias] = stellar(['keys', 'address', alias]).stdout.trim();
   await step(`fund-${alias}`, () => local ? jsonFetch(`${horizonUrl}/friendbot?addr=${accounts[alias]}`).then(() => ({ stdout: 'funded' })) : stellar(['keys', 'fund', alias, '--network', 'testnet']));
+}
+if (!local) {
+  for (const address of Object.values(accounts)) {
+    const account = await jsonFetch(`${horizonUrl}/accounts/${address}`);
+    assert.ok(Number(account.balances.find(b => b.asset_type === 'native')?.balance) > 10);
+  }
 }
 const asset = `LVTEST:${accounts.admin}`;
 const token = stellar(['contract', 'id', 'asset', '--asset', asset, '--network', 'testnet']).stdout.trim();
@@ -161,7 +191,7 @@ assert.equal(BigInt(read(contracts.liquidityPool, 'get_junior_yield_bps')), 3000
 
 const record = {
   network: local ? 'standalone' : 'testnet', deployedAt: new Date().toISOString(), runId,
-  provenance: { contractSourceCommit: execute('git', ['log', '-1', '--format=%H', '--', 'contracts', 'Cargo.toml', 'Cargo.lock']).stdout,
+  provenance: { sorobanSdk: '30.1.0', protocol: info?.protocolVersion, rpcUrl, contractSourceCommit: execute('git', ['log', '-1', '--format=%H', '--', 'contracts', 'Cargo.toml', 'Cargo.lock']).stdout,
     sourceDigest, sourceFiles, wasmSha256: wasmHashes, stellarCli: execute(cli, ['--version']).stdout,
     rust: execute('rustc', ['--version']).stdout },
   contracts, testUsdcAsset: asset,
@@ -175,8 +205,13 @@ const output = local ? join(runDir, 'deployment.json') : join(root, 'deployments
 mkdirSync(dirname(output), { recursive: true });
 if (!local && existsSync(output)) {
   const old = JSON.parse(readFileSync(output, 'utf8'));
-  const history = join(root, 'deployments', `testnet-${old.deployedAt.slice(0, 10)}.json`);
-  if (!existsSync(history)) writeFileSync(history, JSON.stringify(old, null, 2) + '\n');
+  let history = join(root, 'deployments', `testnet-${old.deployedAt.slice(0, 10)}.json`);
+  if (existsSync(history) && JSON.parse(readFileSync(history, 'utf8')).runId !== old.runId) {
+    assert.match(old.runId, /^[a-zA-Z0-9_-]{1,40}$/);
+    history = join(root, 'deployments', 'testnet-' + old.runId + '.json');
+  }
+  if (existsSync(history)) assert.deepEqual(JSON.parse(readFileSync(history, 'utf8')), old);
+  else writeFileSync(history, JSON.stringify(old, null, 2) + '\n', { flag: 'wx' });
 }
 writeFileSync(output, JSON.stringify(record, null, 2) + '\n');
 console.log(`Verified signed ${local ? 'standalone' : 'testnet'} proof: ${output}`);

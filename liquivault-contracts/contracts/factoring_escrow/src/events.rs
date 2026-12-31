@@ -1,11 +1,32 @@
 use crate::types::FactoringQuote;
-use soroban_sdk::{symbol_short, Address, Env};
+use soroban_sdk::{contractevent, Address, Env};
+
+#[contractevent(topics = ["e_init"], data_format = "vec")]
+pub struct EscrowInitializedEvent {
+    #[topic]
+    admin: Address,
+    registry: Address,
+    pool: Address,
+}
 
 pub fn emit_escrow_initialized(env: &Env, admin: &Address, registry: &Address, pool: &Address) {
-    env.events().publish(
-        (symbol_short!("e_init"), admin.clone()),
-        (registry.clone(), pool.clone()),
-    );
+    EscrowInitializedEvent {
+        admin: admin.clone(),
+        registry: registry.clone(),
+        pool: pool.clone(),
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["factored"], data_format = "vec")]
+pub struct InvoiceFactoredEvent {
+    #[topic]
+    invoice_id: u64,
+    #[topic]
+    merchant: Address,
+    face_value: i128,
+    net_payout: i128,
+    total_discount: i128,
 }
 
 pub fn emit_invoice_factored(
@@ -14,10 +35,25 @@ pub fn emit_invoice_factored(
     merchant: &Address,
     quote: &FactoringQuote,
 ) {
-    env.events().publish(
-        (symbol_short!("factored"), invoice_id, merchant.clone()),
-        (quote.face_value, quote.net_payout, quote.total_discount),
-    );
+    InvoiceFactoredEvent {
+        invoice_id,
+        merchant: merchant.clone(),
+        face_value: quote.face_value,
+        net_payout: quote.net_payout,
+        total_discount: quote.total_discount,
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["settled"], data_format = "vec")]
+pub struct InvoiceSettledEvent {
+    #[topic]
+    invoice_id: u64,
+    #[topic]
+    payer: Address,
+    face_value: i128,
+    lp_yield: i128,
+    protocol_cut: i128,
 }
 
 pub fn emit_invoice_settled(
@@ -28,30 +64,70 @@ pub fn emit_invoice_settled(
     lp_yield: i128,
     protocol_cut: i128,
 ) {
-    env.events().publish(
-        (symbol_short!("settled"), invoice_id, payer.clone()),
-        (face_value, lp_yield, protocol_cut),
-    );
+    InvoiceSettledEvent {
+        invoice_id,
+        payer: payer.clone(),
+        face_value,
+        lp_yield,
+        protocol_cut,
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["default"], data_format = "single-value")]
+pub struct InvoiceDefaultedEvent {
+    #[topic]
+    invoice_id: u64,
+    defaulted_principal: i128,
 }
 
 pub fn emit_invoice_defaulted(env: &Env, invoice_id: u64, defaulted_principal: i128) {
-    env.events()
-        .publish((symbol_short!("default"), invoice_id), defaulted_principal);
+    InvoiceDefaultedEvent {
+        invoice_id,
+        defaulted_principal,
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["paused"], data_format = "single-value")]
+pub struct PausedChangedEvent {
+    #[topic]
+    admin: Address,
+    paused: bool,
 }
 
 pub fn emit_paused_changed(env: &Env, admin: &Address, paused: bool) {
-    env.events()
-        .publish((symbol_short!("paused"), admin.clone()), paused);
+    PausedChangedEvent {
+        admin: admin.clone(),
+        paused,
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["rate_upd"], data_format = "single-value")]
+pub struct RateConfigUpdatedEvent {
+    #[topic]
+    admin: Address,
 }
 
 pub fn emit_rate_config_updated(env: &Env, admin: &Address) {
-    env.events()
-        .publish((symbol_short!("rate_upd"), admin.clone()), ());
+    RateConfigUpdatedEvent {
+        admin: admin.clone(),
+    }
+    .publish(env);
+}
+
+#[contractevent(topics = ["adm_xfer"], data_format = "single-value")]
+pub struct AdminTransferredEvent {
+    #[topic]
+    old_admin: Address,
+    new_admin: Address,
 }
 
 pub fn emit_admin_transferred(env: &Env, old_admin: &Address, new_admin: &Address) {
-    env.events().publish(
-        (symbol_short!("adm_xfer"), old_admin.clone()),
-        new_admin.clone(),
-    );
+    AdminTransferredEvent {
+        old_admin: old_admin.clone(),
+        new_admin: new_admin.clone(),
+    }
+    .publish(env);
 }

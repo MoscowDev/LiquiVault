@@ -1,27 +1,18 @@
-# Testnet readiness
+﻿# Testnet readiness
 
-Reviewed 25 December 2026 against [cc685c3](https://github.com/MoscowDev/LiquiVault/commit/cc685c3357ddbab2ec01b62ca6b9961941c7c52a). The [public demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) is ready for Testnet evaluation. Use synthetic invoices only.
+Reviewed 31 December 2026 at local revision 80e4278. The Protocol 30 candidate builds locally. It has not been deployed or published. The hosted application and signed receipt still refer to the December 25 contracts.
 
-| Area | Verified | Remaining work |
+| Area | Verified locally | Still required |
 | --- | --- | --- |
-| Contracts | [CI](https://github.com/MoscowDev/LiquiVault/actions/runs/51788119025) and a [20-transaction deployment](../liquivault-contracts/deployments/testnet.json) passed. | Exercise the new contracts with independent wallets. |
-| SDK | [CI](https://github.com/MoscowDev/LiquiVault/actions/runs/51788119104), ESM and CommonJS consumer tests, and a live settled invoice read passed. | Verify compatibility when changing transaction builders. |
-| Frontend | [CI](https://github.com/MoscowDev/LiquiVault/actions/runs/51788118925) passed. The deployed build contains the new issuer and contract IDs. | Record a December wallet session including rejection and recovery. |
-| Documentation | [Release checks](https://github.com/MoscowDev/LiquiVault/actions/runs/51788118974) passed. | Check the [latest workflows](https://github.com/MoscowDev/LiquiVault/actions) for changes since release. |
-| Independent use | A tester returned LVTEST in [November](gates/independent-wallet-transfer-2026-11-28.json). | Obtain permission to publish an independent app walkthrough. |
-| Wave | An [appeal draft](WAVE_APPLICATION.md) is available. | The maintainer must verify eligibility and remaining attempts in Drips. Submission is unconfirmed. |
+| Contracts | SDK 30.1.0, 36 passing tests, Clippy, three CLI 30.1.0 WASM builds | Fresh Testnet deployment and transaction verification |
+| SDK | 42 offline tests, typecheck, package build and consumer checks. Six compiled-WASM argument checks pass. One live integration test read the old deployment and prepared an unsigned simulation. | Rerun live integration test against fresh contract IDs |
+| Frontend | Typecheck, 37 tests, production export and eight controlled-wallet browser tests | Sync fresh deployment, exercise Freighter and publish verified replacement |
+| Historical evidence | All 20 December transaction hashes checked against Horizon | New deployment receipt and lifecycle transactions |
+| Documentation | 63 Markdown files pass encoding and relative-link validation | Publish the candidate revision and evidence |
+| Release | v0.1.0-testnet.1 package prepared locally | Authorized remote tag and release |
 
-## Recheck the evidence
+## Recheck local evidence
 
-From the root of a clean checkout, run
+From the repository root run node scripts/check-docs.mjs, node scripts/check-appeal-gates.mjs, node --test scripts/check-appeal-gates.test.mjs and node liquivault-contracts/scripts/verify-deployment.mjs. The deployment verifier describes the saved December receipt.
 
-```sh
-node scripts/check-docs.mjs
-node liquivault-contracts/scripts/verify-deployment.mjs
-node scripts/check-appeal-gates.mjs --require-complete
-node --test scripts/check-appeal-gates.test.mjs
-```
-
-The internal evidence check accepts the historical transfer. Passing it does not establish independent use of this app release. The deployment verifier checks the saved record offline. For a fresh network read, follow the [release instructions](RELEASE_CANDIDATE.md).
-
-No independent security audit, production readiness or approval is claimed. Read the [known limitations](KNOWN_LIMITATIONS.md) and [historical assessments](archive/README.md).
+No independent audit, legal invoice validation, production readiness or Wave decision is claimed. See [known limitations](KNOWN_LIMITATIONS.md) and [Protocol 30 evidence](PROTOCOL_30.md).

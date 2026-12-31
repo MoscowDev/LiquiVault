@@ -12,11 +12,32 @@ An experimental invoice-factoring application on Stellar Soroban. A merchant rec
 
 *Live Testnet app captured 25 December 2026 with the wallet disconnected. Pool totals change over time.*
 
+## Protocol 30 build
+
+Businesses can collect cash before an invoice falls due. Liquidity providers earn a share of the discount and bear default risk. Stellar records asset transfers and account signatures. Soroban enforces invoice eligibility, pricing and tranche accounting. A document commitment cannot establish legal ownership or compel off-chain payment.
+
+The [local release candidate](CHANGELOG.md) uses Soroban SDK 30.1.0. The hosted walkthrough below uses the December 25 contracts. Use the [deployment manifest](liquivault-contracts/deployments/testnet.json) to identify its three addresses and token issuer.
+
+```mermaid
+flowchart LR
+  Merchant & Debtor & Verifier[Independent verifier] & LP[Liquidity provider] --> UI[Next.js and Freighter]
+  UI --> SDK[TypeScript SDK]
+  subgraph Stellar Testnet
+    R[Invoice Registry]
+    E[Factoring Escrow]
+    P[Liquidity Pool]
+    E -->|status and ownership| R
+    E -->|advance, repayment or loss| P
+    P --> SAC[LVTEST asset contract]
+  end
+  SDK --> R & E & P
+```
+
 ## Start here
 
 The [25 December 2026 Testnet deployment](liquivault-contracts/deployments/testnet.json)
 completed 20 signed transactions. Invoice 1 settled at ledger 6434504 after
-debtor acceptance and separate verifier approval. The hosted app uses the new
+debtor acceptance and separate verifier approval. The hosted app uses those
 contracts. Check the issuer on **Testnet setup** before adding LVTEST.
 Balances from a different issuer cannot fund this deployment.
 
@@ -111,7 +132,7 @@ Start with the [roadmap and suggested tasks](docs/ROADMAP.md), check [open issue
 ## Release and validation
 
 - [Current Testnet release](docs/RELEASE_CANDIDATE.md) and [readiness checks](docs/READINESS.md)
-- [Independent validation protocol](docs/VALIDATION_PLAN.md) and [Wave appeal draft](docs/WAVE_APPLICATION.md)
+- [Independent validation protocol](docs/VALIDATION_PLAN.md)
 - [Historical reports and receipts](docs/archive/README.md)
 
-SEP-10/KYB, SEP-24, historical APY/default-rate analytics and production underwriting infrastructure are not implemented. Test results establish the exercised behavior, not an independent security audit or a guarantee of Drips approval.
+SEP-10/KYB, SEP-24, historical APY/default-rate analytics and production underwriting infrastructure are not implemented. Test results establish the exercised behavior, not an independent security audit.

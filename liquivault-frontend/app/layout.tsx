@@ -30,7 +30,8 @@ export default function RootLayout({
                 </span>
                 <span>•</span>
                 <span>
-                  Powered by Stellar Soroban Smart Contracts ? Testnet token
+                  Testnet demonstration. No professional security audit. Use
+                  test tokens only.
                 </span>
               </div>
               <div className="font-mono text-slate-400">
