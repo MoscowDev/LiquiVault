@@ -1,18 +1,21 @@
 {
   "network": "testnet",
-  "deployedAt": "2026-12-25T10:55:27.704Z",
-  "runId": "unified-20261225",
+  "deployedAt": "2026-12-31T17:36:39.026Z",
+  "runId": "p30-20261231-final",
   "provenance": {
-    "contractSourceCommit": "3f26cbcc6a5d250d73bc77dcc9c610a67ee97814",
-    "sourceDigest": "f5dc197a867addc78a9f39039b8ab267c04502d4a9e775ff12e38773ed9874fe",
+    "sorobanSdk": "30.1.0",
+    "protocol": 30,
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "contractSourceCommit": "4518c5e2e83d5f0e91862bcd503b8872c52ca61b",
+    "sourceDigest": "b9a2a1ab141f884fb6c04a882d8c471e048bbc79025ebec448f58e5c262efff8",
     "sourceFiles": [
       {
         "path": "Cargo.lock",
-        "sha256": "9e5ab90b236671182cba5f5c6f71b224bd4dfb84f812edf2de20a9b6484fb1e9"
+        "sha256": "15fcb67bd962fa843126aa15296c6c0e7dcab19615c5fa53cc35d8cd3dcd55b4"
       },
       {
         "path": "Cargo.toml",
-        "sha256": "7034ea9f98ba855750d9e6d703935cf3a30c74804e456a0b8a8953e1049e3a61"
+        "sha256": "3ace6281aa5947ce1233f85ef26cb4991fc4b04888a9e9c7f5a91dc8aa6693f8"
       },
       {
         "path": "contracts/factoring_escrow/Cargo.toml",
@@ -28,7 +31,7 @@
       },
       {
         "path": "contracts/factoring_escrow/src/events.rs",
-        "sha256": "eb5017de84727eafaf659023f04a16d39e54f34acceeb590b7d6fab41622d0a6"
+        "sha256": "9fb2f14e5ac2da8dd13a472c8c7b936bcbe57c6ec78a4ed34a78b50a346c73a8"
       },
       {
         "path": "contracts/factoring_escrow/src/interfaces.rs",
@@ -36,11 +39,11 @@
       },
       {
         "path": "contracts/factoring_escrow/src/lib.rs",
-        "sha256": "f8d138c57e7ca1e75b58f9ca4f5943068dd54edb5d17b5c3b52da2a7bc5681ea"
+        "sha256": "3474147694599a7a51f7dd0353397f4026a568f4d23621406740d4e94a0a0ca0"
       },
       {
         "path": "contracts/factoring_escrow/src/test.rs",
-        "sha256": "dabe048768bf8951b92f6fe0ca1e65cd6d9bed898421bdfcf4e59f5020182278"
+        "sha256": "237e0cddf17ddbfeeac126add6090ebb5baebe70012761ba86a37041faa3b753"
       },
       {
         "path": "contracts/factoring_escrow/src/types.rs",
@@ -56,15 +59,15 @@
       },
       {
         "path": "contracts/invoice_registry/src/events.rs",
-        "sha256": "52dbdbd7d1f08d0a986b3492e55398a2ab9afb3f51d541ff7e33c6ebf5cb849e"
+        "sha256": "d9062c5348cbbb50027dd7a87beca8b0de746706f5aeb36a743c7afd1d3a0369"
       },
       {
         "path": "contracts/invoice_registry/src/lib.rs",
-        "sha256": "ac039920421f49dfbacd32a7c1c532fc55607e28073dc446cd829f36e9a0f94a"
+        "sha256": "aac6b050cc36b9f105e53609672c7ca69e3fd6ccbf5bc14aa7d46b19bdb821a2"
       },
       {
         "path": "contracts/invoice_registry/src/test.rs",
-        "sha256": "34f55af037f3bae099414df48cdb3ceaad8158788cd148bacafeaba9dca49819"
+        "sha256": "c5269fe41531e9c34c18f852be14b86318d4ea85601e848659a4e733673c32b0"
       },
       {
         "path": "contracts/invoice_registry/src/types.rs",
@@ -80,15 +83,15 @@
       },
       {
         "path": "contracts/liquidity_pool/src/events.rs",
-        "sha256": "e45263468b2e5f6955380ec7bc473e897bca63f982af81a9ff1c012e6c0b63db"
+        "sha256": "4e5c163e66d6c06a6adb2cb53bfaf22b98bbe5c735c6cce6a67361588419f7c9"
       },
       {
         "path": "contracts/liquidity_pool/src/lib.rs",
-        "sha256": "0de1859d11188959b77087305376ad40a301354a40df34708599115d8309d546"
+        "sha256": "6f2304b5581e08e163ac79479854d2df1636921dc831434ee9a8bd5d5b087877"
       },
       {
         "path": "contracts/liquidity_pool/src/test.rs",
-        "sha256": "d8492618a44539281024790bbd3c056bcaf9d988805a53de7dc41fd635573a9c"
+        "sha256": "854c2a92d19b49529e89192f397cb588d762daf64bfda73f3db78836db91a08c"
       },
       {
         "path": "contracts/liquidity_pool/src/types.rs",
@@ -96,196 +99,216 @@
       }
     ],
     "wasmSha256": {
-      "invoiceRegistry": "0f2412dd045235705d5745b46e961bf6149ebc593b10f5d6fd1f967d3be5ca3c",
-      "liquidityPool": "cce6fbbcf24e6e83a20156bbdfa70cd7268a26e6529290515189f7570e95ff76",
-      "factoringEscrow": "473a54597aed6c4f4ecd91bd3663d0143b711b3b2715427833f2647b32202e47"
+      "invoiceRegistry": "34ea76fa896e83ff9b19345c0ca962150d305557c1296500a9e0eabc1b7de775",
+      "liquidityPool": "98a439f9171562e95cd8a8ef9d726adcf82dab7310b73627c8f27445219897e6",
+      "factoringEscrow": "d5bc48efcd766000bbeeef54d96831809e3790180b43dccb3baf4fe9791fca3f"
     },
-    "stellarCli": "stellar 28.1.0 (c0f4d0da891bbf214c08b8c5035ae6db80e9a3bd)\nstellar-xdr 28.0.0 (d0f1330e43c3a2c0c616da30698b24140d4eea72)\nxdr (9c9c145953e80990d6ff1ae3a6a973a0ce6d0694)",
+    "stellarCli": "stellar 30.1.0 (91ab0ef30cfe5c01264433970f496d54fac70b7a)\nstellar-xdr 30.0.0 (3c2aa43d2ab54d429ae44aa5143d805bf5dba7e2)\nxdr (4f524bbac80c781c06e4fb5fc93a2d0d331d6705)",
     "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "contracts": {
-    "usdcToken": "CDN2U4UCDFKIGLUAEN6NX2WNVFOTVC6TVWVLAATNTGVS3BMQ2VMCJGO4",
-    "invoiceRegistry": "CDQWDBJ2H7BAS4DDCQBPHBGWUAGNFKO2FTZ7BT7A7IRRFOQGSBVE7DHB",
-    "liquidityPool": "CDEJYRAVEAC2XFGTFRLDTROJPRI77KJZA3E3NEDDC3MF64GNHKDDHZEY",
-    "factoringEscrow": "CCNQW6HDAGGUBI5DNWEWR5VVKEYVNOVATQGTHAQPIF3MBHNBOUO7QLON"
+    "usdcToken": "CCOPPFDJVWMNC6OJTUMBBGCJ75QDGHZWQVVM6L3RINF6ZQ7T7BPZPGC7",
+    "invoiceRegistry": "CBC5URBY7G7YMDF5MG2WCT7REXZ6VV3N5Y3PBTBEIO2YJLCUYFQ3S4MN",
+    "liquidityPool": "CAGYH2PNTR3NUDENGOZATN47FUBSSC7AVNR5T6YJJSQ6HDTHZU6B5TKB",
+    "factoringEscrow": "CCTKO7AOLK4W4I6YQN77HHJTZYQH3WYELC3726NJQXR5LC4LCL7RJGUG"
   },
-  "testUsdcAsset": "LVTEST:GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX",
+  "testUsdcAsset": "LVTEST:GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX",
   "accounts": {
-    "admin": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX",
-    "verifier": "GBWHUL2PLDTQUMQEJL73P5NGLGHJWKLJMFZURNWVSPO46HHHUL2W2MWN",
-    "treasury": "GDJKZEGN2MXSVHMJHR5XDA4VD2VUD3O2TQYTBMCR6NYWD7YN35ITJKG6",
-    "merchant": "GBBX3BO554G7PMUGR4GX4BYR3QTM5ZNUPGLB4FDWTNCOER5TRQC766KD",
-    "debtor": "GBF3BS22MX32IIVJKBCYNTDDBXRNLNYSE2IIKP3TMBO3XV2H75OZALO7",
-    "liquidityProvider": "GDKBV77E3XWXWJ7P3FIGU3D773YWUG5PIBEKS3IOAKVPMD3W6IBW3RQO"
+    "admin": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX",
+    "verifier": "GCWSE7Y6V6OUZOIHOJ3T5SXJD5GTKELGDS7J7ZOXYEJLOVGW6F5E4TGI",
+    "treasury": "GCTFEI5KWJ3RPUVCOVVYMH4HKGCKD4STUGNANTZP2RC3E7Q4BWZPFRKH",
+    "merchant": "GCHRPKMZEKYJNVVRRO43O3OASHXN5REW7TJRGMOPYLFS6XPF3DPSV776",
+    "debtor": "GATG7WQ4WCJT4NSSIREBNWTSJQWCNN5ITZ7CTVTULAVKVIWMJHZBXPHY",
+    "liquidityProvider": "GAXMLQ57LQOOZFYY2V23UQGU3TZ662VSJYOPPBVRH464AH3X5OZATSPM"
   },
   "transactions": [
     {
       "step": "deploy-test-asset",
-      "hash": "42417ac21aee5f4576fd4d003befbe83a67ad21ad6df0941c5d349b6e819a38b",
-      "ledger": 6434450,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:33:57Z",
+      "hash": "a4ad884ca323ce6c533f0528b5b9f8c950cfef06dfd71df11ab7c84eaf609936",
+      "ledger": 6542955,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "trust-treasury",
-      "hash": "bee210fbe59f901223a3d8525813680be2a57103dad157a904534821f1d1220d",
-      "ledger": 6434451,
-      "source": "GDJKZEGN2MXSVHMJHR5XDA4VD2VUD3O2TQYTBMCR6NYWD7YN35ITJKG6"
+      "timestamp": "2026-12-31T17:34:02Z",
+      "hash": "32e3b957afa0eac29683718a9863ed6395b353844dd546cd38b251095d7ba009",
+      "ledger": 6542956,
+      "source": "GCTFEI5KWJ3RPUVCOVVYMH4HKGCKD4STUGNANTZP2RC3E7Q4BWZPFRKH"
     },
     {
       "step": "trust-merchant",
-      "hash": "3855be69341ca69dcd817f18a1c470d651d7279689b364c6c6520ae9e0914af0",
-      "ledger": 6434453,
-      "source": "GBBX3BO554G7PMUGR4GX4BYR3QTM5ZNUPGLB4FDWTNCOER5TRQC766KD"
+      "timestamp": "2026-12-31T17:34:12Z",
+      "hash": "18dd5281cf936b03cddb25171d8a526c4790c0f6da6bad5d452c31cb432ca45a",
+      "ledger": 6542958,
+      "source": "GCHRPKMZEKYJNVVRRO43O3OASHXN5REW7TJRGMOPYLFS6XPF3DPSV776"
     },
     {
       "step": "trust-debtor",
-      "hash": "bbf64c002c99657ccf47ee9ef867b2c21f0eda845fb14296bd7678d1d4d60864",
-      "ledger": 6434455,
-      "source": "GBF3BS22MX32IIVJKBCYNTDDBXRNLNYSE2IIKP3TMBO3XV2H75OZALO7"
+      "timestamp": "2026-12-31T17:34:17Z",
+      "hash": "e776e3139348661fe06f021406634248b791e7b159e8ee31017b4497bc2f00b3",
+      "ledger": 6542959,
+      "source": "GATG7WQ4WCJT4NSSIREBNWTSJQWCNN5ITZ7CTVTULAVKVIWMJHZBXPHY"
     },
     {
       "step": "trust-lp",
-      "hash": "8488c412f0c91972b60d997c2841b5bb7f7759d0a0018bc99b0a0aba5b35a3f3",
-      "ledger": 6434457,
-      "source": "GDKBV77E3XWXWJ7P3FIGU3D773YWUG5PIBEKS3IOAKVPMD3W6IBW3RQO"
+      "timestamp": "2026-12-31T17:34:22Z",
+      "hash": "e46eecaed25614c8f4bd9349f03658603ee383657dcacfa60c0de3136ba06e81",
+      "ledger": 6542960,
+      "source": "GAXMLQ57LQOOZFYY2V23UQGU3TZ662VSJYOPPBVRH464AH3X5OZATSPM"
     },
     {
       "step": "mint-lp-tokens",
-      "hash": "d055009d41f2b0ab90decf956b05ca8dbfb346be7c6d0df68e30f72cd9d3ab62",
-      "ledger": 6434460,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:34:32Z",
+      "hash": "747c5ac724f0a99ed04f1791af4a8bba2b701d4ac7e877082e2bdc75afef1c2b",
+      "ledger": 6542962,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "mint-debtor-tokens",
-      "hash": "7d31745939e6e0e3b937744ca68cae774c8bad2aa3ea76993743bc9665655549",
-      "ledger": 6434462,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:34:42Z",
+      "hash": "c520eec3f6bb4d035916d250e61a0f142fce6ba6d65a0e350a3858cc631662b2",
+      "ledger": 6542964,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "deploy-invoice_registry",
-      "hash": "4096575d456b801090106a0e46f193bda2829ee6f15d18a9729dff7ffc2c298e",
-      "ledger": 6434468,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:35:02Z",
+      "hash": "436d68e9938da3ed170c8ae52f4337fadf43c2828e1fdf416ecc60d9cb97c644",
+      "ledger": 6542968,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "deploy-liquidity_pool",
-      "hash": "db393b1481a4eaa00dced3bfd069ccbafb2b604f7fb2fdcf0f2d755609d25f1c",
-      "ledger": 6434472,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:35:27Z",
+      "hash": "651b0d1d3dfe0a0b8b9b1a2cbcd38640fb4603207ce9f95196215c6a423ec343",
+      "ledger": 6542973,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "deploy-factoring_escrow",
-      "hash": "e5e5722afdd4b3895e27f0e0a00f78ed9e763caaacbbfddbc0350aafb9ef93c6",
-      "ledger": 6434477,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:35:47Z",
+      "hash": "ee3cb9f5d1e8856792e90b3fffe242334621ac5828d054d77e9b4137bacb3e96",
+      "ledger": 6542977,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "initialize-registry",
-      "hash": "b322c3db030bbbbaece13d77a3354f35227bf0b16bdc6e75e4f7b1eccb97be56",
-      "ledger": 6434481,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:35:57Z",
+      "hash": "7acca40a423a15fcc4410c375c00ec70cd03195f77ae7c51bfcd9438863dbd2b",
+      "ledger": 6542979,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "initialize-pool",
-      "hash": "2b994b6392da850f5652ee9a7ea5b3e2b7bc7a1042e8e65f1fd704a907b7a87d",
-      "ledger": 6434484,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:36:07Z",
+      "hash": "20c2eb9db650d11c4648d15fbd4c1f798f364b22ceb9c275bdce43ea6af30953",
+      "ledger": 6542981,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "initialize-escrow",
-      "hash": "7d22418a39596c51d92257e49d3c7093dcbdce8776c5bd5d6e53979941b240c1",
-      "ledger": 6434486,
-      "source": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX"
+      "timestamp": "2026-12-31T17:36:17Z",
+      "hash": "90c14e89bb30e0469ec934ac54607ef4c77963e4e05a3f813a19aa3b87060513",
+      "ledger": 6542983,
+      "source": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX"
     },
     {
       "step": "deposit-senior",
-      "hash": "a8f03c8c0154018eef7f23856f78dc6da7bd9e0e0bba06506b903ecc08b5a55b",
-      "ledger": 6434488,
-      "source": "GDKBV77E3XWXWJ7P3FIGU3D773YWUG5PIBEKS3IOAKVPMD3W6IBW3RQO"
+      "timestamp": "2026-12-31T17:36:27Z",
+      "hash": "54d562eb0683fb7cd3e73827ce10bf9609622459b102f34c0383d484ae948a2a",
+      "ledger": 6542985,
+      "source": "GAXMLQ57LQOOZFYY2V23UQGU3TZ662VSJYOPPBVRH464AH3X5OZATSPM"
     },
     {
       "step": "deposit-junior",
-      "hash": "ab1a97f7a7d4d6162ab45cfa75c7228558be467aa837b93cd7cc943b896aeb4a",
-      "ledger": 6434491,
-      "source": "GDKBV77E3XWXWJ7P3FIGU3D773YWUG5PIBEKS3IOAKVPMD3W6IBW3RQO"
+      "timestamp": "2026-12-31T17:36:37Z",
+      "hash": "a18bc53748bb8f83f8b53ce6d540de3be9d20cf540d7d661bbde58b0723490d7",
+      "ledger": 6542987,
+      "source": "GAXMLQ57LQOOZFYY2V23UQGU3TZ662VSJYOPPBVRH464AH3X5OZATSPM"
     },
     {
       "step": "mint-invoice",
-      "hash": "3dcebe0b6afe284d1f4e218c207880b1bef2f6a88fc4c0c32f35e33ce6599783",
-      "ledger": 6434496,
-      "source": "GBBX3BO554G7PMUGR4GX4BYR3QTM5ZNUPGLB4FDWTNCOER5TRQC766KD"
+      "timestamp": "2026-12-31T17:36:47Z",
+      "hash": "d1fb496815fcf9805977394e3e9461634d8a91a6cd79262b955429bf6929398c",
+      "ledger": 6542989,
+      "source": "GCHRPKMZEKYJNVVRRO43O3OASHXN5REW7TJRGMOPYLFS6XPF3DPSV776"
     },
     {
       "step": "acknowledge-invoice",
-      "hash": "34eee0aefc02595c1967151c8dc7e4ed5d72613613a235f2a08e639528b9c106",
-      "ledger": 6434498,
-      "source": "GBF3BS22MX32IIVJKBCYNTDDBXRNLNYSE2IIKP3TMBO3XV2H75OZALO7"
+      "timestamp": "2026-12-31T17:36:57Z",
+      "hash": "8cfc20bb47b6f35c6b67a9069386c3e169a41e9b04e157f5f187e3539055edc0",
+      "ledger": 6542991,
+      "source": "GATG7WQ4WCJT4NSSIREBNWTSJQWCNN5ITZ7CTVTULAVKVIWMJHZBXPHY"
     },
     {
       "step": "verify-invoice",
-      "hash": "d4a9df5a9471f917637c035e6f18d99b7d864aea5ad7d27228c72dc7edb89043",
-      "ledger": 6434500,
-      "source": "GBWHUL2PLDTQUMQEJL73P5NGLGHJWKLJMFZURNWVSPO46HHHUL2W2MWN"
+      "timestamp": "2026-12-31T17:37:07Z",
+      "hash": "4ca9db2e72628a2de62dc58361b8e74bb1b87b598e5aeab078a86b68fff65713",
+      "ledger": 6542993,
+      "source": "GCWSE7Y6V6OUZOIHOJ3T5SXJD5GTKELGDS7J7ZOXYEJLOVGW6F5E4TGI"
     },
     {
       "step": "factor-invoice",
-      "hash": "ff33b5cbc28ef071af6413487ce9e52ec95f96bc1817d212ad6122ea02ee1b4f",
-      "ledger": 6434502,
-      "source": "GBBX3BO554G7PMUGR4GX4BYR3QTM5ZNUPGLB4FDWTNCOER5TRQC766KD"
+      "timestamp": "2026-12-31T17:37:17Z",
+      "hash": "f8558d5804143e86877242e725279e73d4b1b867e84cce1f4387ecd28d108039",
+      "ledger": 6542995,
+      "source": "GCHRPKMZEKYJNVVRRO43O3OASHXN5REW7TJRGMOPYLFS6XPF3DPSV776"
     },
     {
       "step": "settle-invoice",
-      "hash": "9fff0f3b0678fee51e8e6be98f696868ad50fda9f57e0ac8d9a06cad08dac8cd",
-      "ledger": 6434504,
-      "source": "GBF3BS22MX32IIVJKBCYNTDDBXRNLNYSE2IIKP3TMBO3XV2H75OZALO7"
+      "timestamp": "2026-12-31T17:37:32Z",
+      "hash": "039673562fa834b5617696a8d7289115414fe16b2c1d9b3751469f6fdccd0106",
+      "ledger": 6542998,
+      "source": "GATG7WQ4WCJT4NSSIREBNWTSJQWCNN5ITZ7CTVTULAVKVIWMJHZBXPHY"
     }
   ],
   "smokeTest": {
     "invoiceId": 1,
     "factoringQuote": {
-      "duration_seconds": 5183887,
+      "duration_seconds": 5183897,
       "effective_discount_bps": 214,
       "face_value": "100000000000",
       "invoice_id": 1,
-      "net_payout": "97856200216",
+      "net_payout": "97856197045",
       "origination_fee_amount": "500000000",
       "risk_tier": 1,
-      "time_discount_amount": "1643799784",
-      "total_discount": "2143799784"
+      "time_discount_amount": "1643802955",
+      "total_discount": "2143802955"
     },
-    "merchantUsdcAfterFactoring": "97856200216",
+    "merchantUsdcAfterFactoring": "97856197045",
     "settlement_lpYield_protocolCut": [
-      "1929419806",
-      "214379978"
+      "1929422660",
+      "214380295"
     ],
     "invoiceAfterSettlement": {
-      "currency": "CDN2U4UCDFKIGLUAEN6NX2WNVFOTVC6TVWVLAATNTGVS3BMQ2VMCJGO4",
-      "debtor": "GBF3BS22MX32IIVJKBCYNTDDBXRNLNYSE2IIKP3TMBO3XV2H75OZALO7",
+      "currency": "CCOPPFDJVWMNC6OJTUMBBGCJ75QDGHZWQVVM6L3RINF6ZQ7T7BPZPGC7",
+      "debtor": "GATG7WQ4WCJT4NSSIREBNWTSJQWCNN5ITZ7CTVTULAVKVIWMJHZBXPHY",
       "face_value": "100000000000",
       "invoice_id": 1,
-      "invoice_number": "PROOF-unified-20261225",
-      "issued_at": 1798196139,
-      "maturity_timestamp": 1803380056,
-      "merchant": "GBBX3BO554G7PMUGR4GX4BYR3QTM5ZNUPGLB4FDWTNCOER5TRQC766KD",
-      "metadata_hash": "8ef721685f909769568e961459fe13d2c0d31661aaada149c46f7f90c35ea023",
-      "owner": "CCNQW6HDAGGUBI5DNWEWR5VVKEYVNOVATQGTHAQPIF3MBHNBOUO7QLON",
+      "invoice_number": "PROOF-p30-20261231-final",
+      "issued_at": 1798738607,
+      "maturity_timestamp": 1803922534,
+      "merchant": "GCHRPKMZEKYJNVVRRO43O3OASHXN5REW7TJRGMOPYLFS6XPF3DPSV776",
+      "metadata_hash": "3fafacfc7dfb77271dcd4ca76969c9ba7453fd31bbfe3e71e197ca2fdce6b873",
+      "owner": "CCTKO7AOLK4W4I6YQN77HHJTZYQH3WYELC3726NJQXR5LC4LCL7RJGUG",
       "risk_tier": 1,
       "status": 3
     },
     "poolState": {
-      "admin": "GAVCH2DEZLPDA73A4TCBA4OLP3CAXVGAVRASYFSHGWCAQTCON6CNVXCX",
-      "cumulative_yield": "1929419806",
+      "admin": "GCIOVWJMNGBOPABJZZLRLWMIMIEY6P63VKIRPWG3POMM2ZWIAHR5V4SX",
+      "cumulative_yield": "1929422660",
       "deployed_capital": "0",
-      "factoring_escrow": "CCNQW6HDAGGUBI5DNWEWR5VVKEYVNOVATQGTHAQPIF3MBHNBOUO7QLON",
+      "factoring_escrow": "CCTKO7AOLK4W4I6YQN77HHJTZYQH3WYELC3726NJQXR5LC4LCL7RJGUG",
       "paused": false,
       "reserve_factor_bps": 1000,
-      "total_assets": "501378184568",
+      "total_assets": "501378186607",
       "total_shares": "500000000000",
-      "treasury": "GDJKZEGN2MXSVHMJHR5XDA4VD2VUD3O2TQYTBMCR6NYWD7YN35ITJKG6",
-      "usdc_token": "CDN2U4UCDFKIGLUAEN6NX2WNVFOTVC6TVWVLAATNTGVS3BMQ2VMCJGO4"
+      "treasury": "GCTFEI5KWJ3RPUVCOVVYMH4HKGCKD4STUGNANTZP2RC3E7Q4BWZPFRKH",
+      "usdc_token": "CCOPPFDJVWMNC6OJTUMBBGCJ75QDGHZWQVVM6L3RINF6ZQ7T7BPZPGC7"
     },
     "juniorState": {
-      "total_assets": "200551235238",
+      "total_assets": "200551236053",
       "total_shares": "200000000000"
     },
     "effectiveJuniorYieldBps": 2857,

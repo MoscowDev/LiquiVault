@@ -4,7 +4,7 @@
 
 Please reconsider [LiquiVault](https://github.com/MoscowDev/LiquiVault), a Testnet invoice financing prototype for merchants, debtors, independent verifiers and liquidity providers. The previous review flagged the outdated Soroban SDK and lacked executed test results. We consolidated three component repositories into one project with 99 commits at the reviewed baseline. We upgraded all three Rust contracts from 21.7.7 to 30.1.0 locally, ran 36 passing contract tests and built three WASM artifacts with Stellar CLI 30.1.0. The JavaScript SDK read all three specifications and checked six transaction argument layouts.
 
-The earlier [Testnet proof](../liquivault-contracts/deployments/testnet.json) records 20 signed transactions including acceptance, verification, financing and settlement. We rechecked their hashes, ledgers, sources and success against Horizon. The upgraded artifacts still need a fresh signed deployment and publication. The [hosted demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) uses the earlier contracts. We welcome independent review through the [contribution guide](../CONTRIBUTING.md). No professional security audit or independent PR approval is claimed.
+The Protocol 30 contracts were freshly deployed and initialized on Testnet. A complete invoice lifecycle settled successfully. All 20 transaction hashes, source accounts, ledgers and success results were independently checked against Horizon. GitHub and hosting publication remain pending. No professional security audit or independent PR approval is claimed.
 
 ## Evidence boundaries
 
@@ -12,8 +12,8 @@ The earlier [Testnet proof](../liquivault-contracts/deployments/testnet.json) re
 | --- | --- | --- |
 | Rust | SDK 21.7.7, 34 tests | SDK 30.1.0, 13 escrow, 9 registry and 14 pool tests passed |
 | Contract build | Direct cargo rustc | CLI 30.1.0, Rust 1.99.1, [three hashes](../CHANGELOG.md) |
-| Network | December 25 signed proof | No fresh transactions |
-| Distribution | No GitHub releases | Unpublished v0.1.0-testnet.1 |
+| Network | December 25 signed proof | New Protocol 30 deployment and 20 verified transactions |
+| Distribution | No GitHub releases | v0.1.0-testnet.1 candidate; publication pending |
 
 The [Testnet Horizon root](https://horizon-testnet.stellar.org/) and Testnet RPC reported protocol 30. [Public Horizon](https://horizon.stellar.org/) also reported 30. [Stellar's release notes](https://github.com/stellar/rs-soroban-sdk/releases/tag/v30.1.0) require CLI 30 or newer. See [crates.io](https://crates.io/crates/soroban-sdk/30.1.0), [build target](https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup) and [event formats](https://docs.rs/soroban-sdk/30.1.0/soroban_sdk/attr.contractevent.html). Typed events use vector data for tuples and single values for scalars or void. Storage keys and public functions were retained.
 
