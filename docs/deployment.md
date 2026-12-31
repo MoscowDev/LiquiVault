@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository contains a Protocol 30 local candidate using Soroban SDK 30.1.0. The public manifest, hosted application and 20-transaction receipt still describe the December 25 Testnet deployment. They do not prove that the upgraded WASM has been deployed. Candidate hashes and test results are recorded in [CHANGELOG.md](../CHANGELOG.md) and [PROTOCOL_30.md](PROTOCOL_30.md).
+The current Protocol 30 deployment uses Soroban SDK 30.1.0 and Stellar CLI 30.1.0. Its public manifest is `liquivault-contracts/deployments/testnet.json`; the December 25 receipt is preserved separately. The existing public Site is updated with the current IDs. Hashes and lifecycle evidence are in [CHANGELOG.md](../CHANGELOG.md) and [PROTOCOL_30.md](PROTOCOL_30.md).
 
 ## Prerequisites and local checks
 
@@ -21,7 +21,7 @@ node liquivault-sdk/scripts/check-wasm.mjs
 
 Run SDK and frontend checks as described in their component READMEs.
 
-## Signed demonstration
+## Reproducing a signed Testnet demonstration
 
 A fresh signed run creates isolated CLI identities and changes public Testnet state. Use a unique run ID.
 
@@ -37,7 +37,7 @@ node scripts/check-release.mjs --wasm
 node scripts/sync-deployment.mjs
 ```
 
-Syncing updates SDK fixtures and frontend defaults. Review those changes and rebuild clients. Preserve existing .env.local overrides. Keep the previous hosted app available until a replacement is verified.
+Syncing updates SDK fixtures and frontend defaults. Review those changes and rebuild clients. Preserve existing `.env.local` overrides. The current public app uses the current manifest. For a future deployment, verify the replacement against its new manifest before changing any public URL.
 
 ## Evidence limits
 

@@ -6,7 +6,7 @@ Follow one 10,000 LVTEST invoice from issue to settlement using the public app a
 
 Open [Testnet setup](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/setup). Compare the LVTEST issuer with `testUsdcAsset` in the [deployment record](../liquivault-contracts/deployments/testnet.json). Stellar identifies an asset by code **and issuer**. Two tokens called LVTEST can be different assets.
 
-![Testnet setup showing wallet funding and issuer instructions](images/setup.png)
+![Historical Testnet setup screenshot showing wallet funding and issuer instructions](images/setup.png)
 
 ## Minute 2 · Read the pool
 
@@ -24,16 +24,16 @@ Open the [signed record](../liquivault-contracts/deployments/testnet.json) and s
 
 | Ledger | What happened |
 | --- | --- |
-| 6434498 | The debtor accepted the invoice. |
-| 6434500 | A separate verifier approved it. |
-| 6434502 | The merchant received 9,785.6200216 LVTEST. |
-| 6434504 | The debtor repaid the full 10,000 LVTEST. |
+| 6542991 | The debtor accepted the invoice. |
+| 6542993 | The authorized verifier approved it. |
+| 6542995 | The merchant received 9,785.6197045 LVTEST. |
+| 6542998 | The debtor repaid the full 10,000 LVTEST and settled the invoice. |
 
-The [settlement transaction](https://stellar.expert/explorer/testnet/tx/9fff0f3b0678fee51e8e6be98f696868ad50fda9f57e0ac8d9a06cad08dac8cd) used the same invoice ID. If the explorer no longer retains that history, use the saved receipt.
+The [settlement transaction](https://stellar.expert/explorer/testnet/tx/039673562fa834b5617696a8d7289115414fe16b2c1d9b3751469f6fdccd0106) used the same invoice ID. If the explorer no longer retains that history, use the saved receipt.
 
 ## Minute 5 · Reconcile the payment
 
-Open [Liquidity](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/investor). Compare the pool totals with the personal position cards, which need a connected wallet. The difference between face value and advance was 214.3799784 LVTEST. Of that, 192.9419806 went to liquidity providers and 21.4379978 to the treasury. The advance was fully repaid.
+Open [Liquidity](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/investor). Compare the pool totals with the personal position cards, which need a connected wallet. The difference between face value and advance was 214.3802955 LVTEST. Of that, 192.9422660 went to liquidity providers and 21.4380295 to the treasury. The advance was fully repaid.
 
 ![Liquidity view showing tranche controls and the pool snapshot](images/investor.png)
 

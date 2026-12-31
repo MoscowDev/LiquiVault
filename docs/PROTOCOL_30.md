@@ -2,29 +2,28 @@
 
 ## Appeal text
 
-Please reconsider [LiquiVault](https://github.com/MoscowDev/LiquiVault), a Testnet invoice financing prototype for merchants, debtors, independent verifiers and liquidity providers. The previous review flagged the outdated Soroban SDK and lacked executed test results. We consolidated three component repositories into one project with 99 commits at the reviewed baseline. We upgraded all three Rust contracts from 21.7.7 to 30.1.0 locally, ran 36 passing contract tests and built three WASM artifacts with Stellar CLI 30.1.0. The JavaScript SDK read all three specifications and checked six transaction argument layouts.
+Please reconsider [LiquiVault](https://github.com/MoscowDev/LiquiVault), a Testnet invoice financing prototype for merchants, debtors, independent verifiers and liquidity providers. The previous review flagged the outdated Soroban SDK and lacked executed test results. We consolidated three component repositories into one project with 99 commits at the reviewed baseline. We upgraded all three Rust contracts from 21.7.7 to 30.1.0, ran 36 passing contract tests and built three WASM artifacts with Stellar CLI 30.1.0. The JavaScript SDK read all three specifications and checked six transaction argument layouts.
 
-The Protocol 30 contracts were freshly deployed and initialized on Testnet. A complete invoice lifecycle settled successfully. All 20 transaction hashes, source accounts, ledgers and success results were independently checked against Horizon. GitHub and hosting publication remain pending. No professional security audit or independent PR approval is claimed.
+The Protocol 30 contracts were freshly deployed and initialized on Testnet. A complete invoice lifecycle settled successfully. All 20 transaction hashes, source accounts, ledgers and success results were independently checked against Horizon. The source is merged, the release is published, and the frontend is live at the existing public URL. No professional security audit or independent PR approval is claimed.
 
 ## Evidence boundaries
 
-| Check | Before | Local candidate |
+| Check | Before | Published Protocol 30 release |
 | --- | --- | --- |
 | Rust | SDK 21.7.7, 34 tests | SDK 30.1.0, 13 escrow, 9 registry and 14 pool tests passed |
 | Contract build | Direct cargo rustc | CLI 30.1.0, Rust 1.99.1, [three hashes](../CHANGELOG.md) |
 | Network | December 25 signed proof | New Protocol 30 deployment and 20 verified transactions |
-| Distribution | No GitHub releases | v0.1.0-testnet.1 candidate; publication pending |
+| Distribution | No GitHub releases | [v0.1.0-testnet.1](https://github.com/MoscowDev/LiquiVault/releases/tag/v0.1.0-testnet.1), merged implementation and documentation pull requests |
 
 The [Testnet Horizon root](https://horizon-testnet.stellar.org/) and Testnet RPC reported protocol 30. [Public Horizon](https://horizon.stellar.org/) also reported 30. [Stellar's release notes](https://github.com/stellar/rs-soroban-sdk/releases/tag/v30.1.0) require CLI 30 or newer. See [crates.io](https://crates.io/crates/soroban-sdk/30.1.0), [build target](https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup) and [event formats](https://docs.rs/soroban-sdk/30.1.0/soroban_sdk/attr.contractevent.html). Typed events use vector data for tuples and single values for scalars or void. Storage keys and public functions were retained.
 
-The installed Stellar JS SDK 17.4.0 supports the required specification and XDR operations. [17.5.0](https://github.com/stellar/js-stellar-sdk/releases/tag/v17.5.0) adds inspection helpers. The existing handwritten clients remain in use. [Compiled specification check](../liquivault-sdk/scripts/check-wasm.mjs) covers six calls including large u64 and i128 values. SDK type checking, package build, ESM and CommonJS consumers passed. All 42 offline tests passed. The separate Testnet test passed against the old invoice and prepared an unsigned simulation. Frontend type checking, build and 37 tests passed. Browser tests use controlled wallet responses.
+The installed Stellar JS SDK 17.4.0 supports the required specification and XDR operations. [17.5.0](https://github.com/stellar/js-stellar-sdk/releases/tag/v17.5.0) adds inspection helpers. The existing handwritten clients remain in use. [Compiled specification check](../liquivault-sdk/scripts/check-wasm.mjs) covers six calls including large u64 and i128 values. SDK type checking, package build, ESM and CommonJS consumers passed. All 42 offline tests passed. The Testnet integration test passed against the Protocol 30 deployment. Frontend type checking, build and 37 tests passed. Browser tests use controlled wallet responses.
 
 ## Reviewer index
 
-- [Public baseline](https://github.com/MoscowDev/LiquiVault/tree/6881f639a266cdd0a10c5a6c3b8f06db54823e00), local contract revision `4518c5e2e83d5f0e91862bcd503b8872c52ca61b`, local app revision `dabca52a091da396226ad6acbdbc58a977872c5c`.
+- [Public repository](https://github.com/MoscowDev/LiquiVault), [published release](https://github.com/MoscowDev/LiquiVault/releases/tag/v0.1.0-testnet.1), current [deployment manifest](../liquivault-contracts/deployments/testnet.json) and [frontend setup page](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/setup).
 - [Registry](../liquivault-contracts/contracts/invoice_registry/src/lib.rs) and [tests](../liquivault-contracts/contracts/invoice_registry/src/test.rs), [pool](../liquivault-contracts/contracts/liquidity_pool/src/lib.rs) and [tests](../liquivault-contracts/contracts/liquidity_pool/src/test.rs), [escrow](../liquivault-contracts/contracts/factoring_escrow/src/lib.rs) and [tests](../liquivault-contracts/contracts/factoring_escrow/src/test.rs).
-- Previous CI runs for [contracts](https://github.com/MoscowDev/LiquiVault/actions/runs/52089100584), [SDK](https://github.com/MoscowDev/LiquiVault/actions/runs/52089100639), [frontend](https://github.com/MoscowDev/LiquiVault/actions/runs/52089100623) and [docs](https://github.com/MoscowDev/LiquiVault/actions/runs/52089100532). Candidate CI has not run remotely.
-- GitHub reported zero open issues, zero open PRs, zero [merged PRs](https://github.com/MoscowDev/LiquiVault/pulls?q=is%3Apr+is%3Amerged) and zero [releases](https://github.com/MoscowDev/LiquiVault/releases). A merge commit alone does not demonstrate review.
+- [Current workflow runs](https://github.com/MoscowDev/LiquiVault/actions) and [merged pull requests](https://github.com/MoscowDev/LiquiVault/pulls?q=is%3Apr+is%3Amerged) are available on GitHub. The project does not claim independent review or community contribution based on maintainer-authored changes.
 
 ### December 25 only
 
@@ -56,7 +55,7 @@ The installed Stellar JS SDK 17.4.0 supports the required specification and XDR 
 | factor-invoice | 6434502 | [ff33b5cbc28ef071af6413487ce9e52ec95f96bc1817d212ad6122ea02ee1b4f](https://horizon-testnet.stellar.org/transactions/ff33b5cbc28ef071af6413487ce9e52ec95f96bc1817d212ad6122ea02ee1b4f) |
 | settle-invoice | 6434504 | [9fff0f3b0678fee51e8e6be98f696868ad50fda9f57e0ac8d9a06cad08dac8cd](https://horizon-testnet.stellar.org/transactions/9fff0f3b0678fee51e8e6be98f696868ad50fda9f57e0ac8d9a06cad08dac8cd) |
 
-## Reproduce the candidate
+## Reproduce the published release
 
 Run the [contract checks](../liquivault-contracts/README.md), then from the root use Node 22.20.0 and npm.
 
@@ -116,7 +115,7 @@ Proposed description for GitHub — LiquiVault provides Testnet invoice factorin
 ## Four-minute recording
 
 - **0:00–0:35** Explain why merchants need advances and how the debtor and verifier participate. Show the three contract directories and pinned SDK.
-- **0:35–1:10** Show the test summary, WASM hashes and the candidate changelog. Call it unpublished. Show the live setup page and explain which deployment it uses.
-- **1:10–2:15** Open the December receipt and show both deposits, invoice 1, its merchant commitment, debtor acknowledgment and independent verification. Use the linked signed transactions. A fresh interactive run requires each role to review and sign in Freighter.
-- **2:15–3:20** Show the 10,000 LVTEST face amount and 9,785.6200216 advance. Open the settlement at ledger 6434504. Show 192.9419806 LP yield, 21.4379978 treasury cut and zero deployed capital. Explain the junior-first default test separately.
-- **3:20–4:00** Show the reviewer index and outstanding fresh deployment and release. No claim of legal ownership, enforceable off-chain repayment or audited safety.
+- **0:35–1:10** Show the test summary, WASM hashes and published release. Show the live setup page with the Protocol 30 deployment ID.
+- **1:10–2:15** Open the current receipt and show both deposits, invoice 1, its merchant commitment, debtor acknowledgment and verifier approval. Use the linked signed transactions. A fresh interactive run requires each role to review and sign in Freighter.
+- **2:15–3:20** Show the 10,000 LVTEST face amount and 9,785.6197045 advance. Open the settlement at ledger 6542998. Show 192.9422660 LVTEST LP yield, 21.4380295 LVTEST treasury cut and zero deployed capital. Explain the junior-first default test separately.
+- **3:20–4:00** Show the reviewer index, published release and current deployment. No claim of legal ownership, enforceable off-chain repayment or audited safety.

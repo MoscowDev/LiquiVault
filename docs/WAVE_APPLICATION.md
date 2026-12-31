@@ -1,8 +1,8 @@
-See the [December 31 migration review](PROTOCOL_30.md) for newer local results. The December 25 evidence below describes the previous deployment.
+See the [Protocol 30 evidence](PROTOCOL_30.md) for current deployment and lifecycle results. The historical December 25 receipt is preserved separately.
 
 # Stellar Wave appeal for MoscowDev/LiquiVault
 
-Prepared 25 December 2026. Submission and remaining attempts are unconfirmed.
+Updated 31 December 2026. Submission and remaining attempts are unconfirmed.
 Use the unified repository entry in the [Drips maintainer dashboard](https://www.drips.network/).
 
 ## Appeal text
@@ -14,12 +14,14 @@ invoice reopens. The contracts, TypeScript SDK and frontend now share one
 checkout. Contributors can reproduce the workflow and test both SDK module
 formats without a funded wallet.
 
-On 25 December we deployed the updated contracts on Stellar Testnet. In 20
+On 31 December we deployed the Protocol 30 contracts on Stellar Testnet. In 20
 signed transactions, separate operator-controlled accounts funded both
 tranches, issued a 10,000 LVTEST invoice, accepted it, verified it, financed
 it and repaid it. The pool returned to zero deployed capital. The SDK
-independently read the settled invoice and escrow. The hosted app now uses
-these contracts and guides users through the new issuer trustline.
+independently read the settled invoice and escrow. Transaction hashes and
+ledger numbers are in the [current receipt](../liquivault-contracts/deployments/testnet.json)
+and were checked against Horizon. The hosted app now uses these contracts and
+guides users through the new issuer trustline.
 
 The prototype uses a custom Testnet asset. Funding and verification require
 operator assistance. Our November independent tester confirmed a wallet
