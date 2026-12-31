@@ -21,4 +21,4 @@ Rust 1.99.1, Stellar CLI 30.1.0, wasm32v1-none, locked release build. See [build
 
 ### Release gates
 
-The [December 25 receipt](liquivault-contracts/deployments/testnet.json) belongs to the earlier build. A fresh signed run, synced frontend, wallet validation and publication approval remain outstanding. See the [review and deployment guide](docs/PROTOCOL_30.md). No professional audit, legal validation of invoices, repayment guarantee or Mainnet support.
+The current [Testnet receipt](liquivault-contracts/deployments/testnet.json) records the Protocol 30 deployment and verified lifecycle under run `p30-20261231-final`. The December 25 record is preserved separately. The existing hosted frontend has not been redeployed against the new contract IDs. The v0.1.0-testnet.1 release is published on GitHub. No professional audit, legal validation of invoices, repayment guarantee or Mainnet support.
