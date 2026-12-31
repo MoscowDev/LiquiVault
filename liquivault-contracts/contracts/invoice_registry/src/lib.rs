@@ -50,7 +50,8 @@ impl InvoiceRegistryContract {
         if caller != config.admin {
             return Err(RegistryError::Unauthorized);
         }
-        env.deployer().update_current_contract_wasm(wasm_hash);
+        env.deployer()
+            .update_current_contract(soroban_sdk::ContractExecutable::Wasm(wasm_hash));
         Ok(())
     }
 
@@ -331,10 +332,7 @@ impl InvoiceRegistryContract {
         Self::extend_persistent_ttl(&env, &inv);
         Self::extend_instance_ttl(&env);
         events::emit_status_updated(&env, invoice_id, old, record.status);
-        env.events().publish(
-            (soroban_sdk::symbol_short!("dispute"), invoice_id, round),
-            (debtor, reason),
-        );
+        events::emit_dispute(&env, invoice_id, round, debtor, reason);
         Ok(())
     }
 
@@ -372,10 +370,7 @@ impl InvoiceRegistryContract {
         Self::extend_persistent_ttl(&env, &key);
         Self::extend_instance_ttl(&env);
         events::emit_status_updated(&env, invoice_id, InvoiceStatus::Disputed, record.status);
-        env.events().publish(
-            (soroban_sdk::symbol_short!("resolved"), invoice_id, round),
-            (caller, cancel),
-        );
+        events::emit_resolved(&env, invoice_id, round, caller, cancel);
         Ok(())
     }
 

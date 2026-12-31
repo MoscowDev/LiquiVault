@@ -38,7 +38,8 @@ impl FactoringEscrowContract {
         if caller != config.admin {
             return Err(EscrowError::Unauthorized);
         }
-        env.deployer().update_current_contract_wasm(wasm_hash);
+        env.deployer()
+            .update_current_contract(soroban_sdk::ContractExecutable::Wasm(wasm_hash));
         Ok(())
     }
 

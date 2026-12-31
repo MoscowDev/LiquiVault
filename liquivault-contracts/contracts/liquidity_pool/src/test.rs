@@ -19,7 +19,7 @@ fn generated_default_losses_conserve_assets_and_idle_tokens() {
         let provider = Address::generate(&env);
         let merchant = Address::generate(&env);
         let (token, balances, issuer) = create_usdc_token(&env, &admin);
-        let pool_id = env.register_contract(None, LiquidityPoolContract);
+        let pool_id = env.register(LiquidityPoolContract, ());
         let pool = LiquidityPoolContractClient::new(&env, &pool_id);
         pool.initialize(&admin, &token, &escrow, &treasury, &1000);
         let senior = seed * 997 + 1;
@@ -78,7 +78,7 @@ fn test_deposit_allocate_repay_and_yield_distribution() {
     let debtor = Address::generate(&env);
 
     let (usdc_addr, usdc_client, usdc_admin_client) = create_usdc_token(&env, &admin);
-    let pool_id = env.register_contract(None, LiquidityPoolContract);
+    let pool_id = env.register(LiquidityPoolContract, ());
     let pool_client = LiquidityPoolContractClient::new(&env, &pool_id);
 
     pool_client.initialize(&admin, &usdc_addr, &escrow, &treasury, &1000u32);
@@ -123,7 +123,7 @@ fn test_set_paused_blocks_deposit_and_withdraw_and_requires_admin() {
     let stranger = Address::generate(&env);
 
     let (usdc_addr, _usdc_client, usdc_admin_client) = create_usdc_token(&env, &admin);
-    let pool_id = env.register_contract(None, LiquidityPoolContract);
+    let pool_id = env.register(LiquidityPoolContract, ());
     let pool = LiquidityPoolContractClient::new(&env, &pool_id);
     pool.initialize(&admin, &usdc_addr, &escrow, &treasury, &1000u32);
     usdc_admin_client.mint(&lp, &10_000_0000000);
@@ -166,7 +166,7 @@ fn tranche_setup<'a>() -> Pool<'a> {
     let junior_lp = Address::generate(&env);
 
     let (usdc_addr, _c, usdc_admin) = create_usdc_token(&env, &admin);
-    let pool_id = env.register_contract(None, LiquidityPoolContract);
+    let pool_id = env.register(LiquidityPoolContract, ());
     let pool = LiquidityPoolContractClient::new(&env, &pool_id);
     pool.initialize(&admin, &usdc_addr, &escrow, &treasury, &1000u32);
 
@@ -352,4 +352,30 @@ fn test_pool_admin_transfer_and_upgrade_authorization() {
     p.pool.transfer_admin(&p.admin, &new_admin);
     assert!(p.pool.try_set_paused(&p.admin, &true).is_err());
     p.pool.set_paused(&new_admin, &true);
+}
+
+#[test]
+fn rejected_advances_preserve_both_tranches() {
+    let p = tranche_setup();
+    for amount in [-1, 0, 80_000 * U + 1, i128::MAX] {
+        assert!(p
+            .pool
+            .try_allocate_liquidity(&p.escrow, &p.merchant, &amount)
+            .is_err());
+        let state = p.pool.get_pool_state();
+        assert_eq!(state.deployed_capital, 0);
+        assert_eq!(state.total_assets, 60_000 * U);
+        assert_eq!(p.pool.get_junior_state().total_assets, 20_000 * U);
+    }
+}
+
+#[test]
+fn unlocked_shares_still_require_provider_signature() {
+    let p = tranche_setup();
+    p.env.mock_auths(&[]);
+    assert!(p.pool.try_withdraw(&p.senior_lp, &U).is_err());
+    assert!(p.pool.try_withdraw_junior(&p.junior_lp, &U).is_err());
+    p.env.mock_all_auths();
+    assert_eq!(p.pool.withdraw(&p.senior_lp, &U), U);
+    assert_eq!(p.pool.withdraw_junior(&p.junior_lp, &U), U);
 }

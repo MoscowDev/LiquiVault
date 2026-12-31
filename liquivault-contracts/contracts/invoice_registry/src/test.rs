@@ -21,7 +21,7 @@ fn setup_env() -> (
         li.timestamp = 1_700_000_000;
     });
 
-    let contract_id = env.register_contract(None, InvoiceRegistryContract);
+    let contract_id = env.register(InvoiceRegistryContract, ());
     let client = InvoiceRegistryContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);

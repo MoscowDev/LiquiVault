@@ -54,7 +54,8 @@ impl LiquidityPoolContract {
         if caller != config.admin {
             return Err(PoolError::Unauthorized);
         }
-        env.deployer().update_current_contract_wasm(wasm_hash);
+        env.deployer()
+            .update_current_contract(soroban_sdk::ContractExecutable::Wasm(wasm_hash));
         Ok(())
     }
 
@@ -171,7 +172,7 @@ impl LiquidityPoolContract {
         Self::extend_persistent_ttl(&env, &pos_key);
 
         let token_client = token::Client::new(&env, &state.usdc_token);
-        token_client.transfer(&provider, &env.current_contract_address(), &amount);
+        token_client.transfer(&provider, env.current_contract_address(), &amount);
         events::emit_deposited(&env, &provider, amount, shares_to_mint);
         Ok(shares_to_mint)
     }
@@ -349,7 +350,7 @@ impl LiquidityPoolContract {
         Self::extend_instance_ttl(&env);
 
         let token_client = token::Client::new(&env, &state.usdc_token);
-        token_client.transfer(&payer, &env.current_contract_address(), &pool_inflow);
+        token_client.transfer(&payer, env.current_contract_address(), &pool_inflow);
         if protocol_cut > 0 {
             token_client.transfer(&payer, &state.treasury, &protocol_cut);
         }
@@ -445,7 +446,7 @@ impl LiquidityPoolContract {
         Self::extend_persistent_ttl(&env, &pos_key);
 
         let token_client = token::Client::new(&env, &state.usdc_token);
-        token_client.transfer(&provider, &env.current_contract_address(), &amount);
+        token_client.transfer(&provider, env.current_contract_address(), &amount);
         events::emit_junior_deposited(&env, &provider, amount, shares_to_mint);
         Ok(shares_to_mint)
     }

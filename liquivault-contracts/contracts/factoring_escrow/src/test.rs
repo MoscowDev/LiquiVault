@@ -29,9 +29,9 @@ fn test_end_to_end_factoring_and_settlement() {
     let usdc_client = TokenClient::new(&env, &usdc_addr);
     let usdc_admin = StellarAssetClient::new(&env, &usdc_addr);
 
-    let registry_id = env.register_contract(None, InvoiceRegistryContract);
-    let pool_id = env.register_contract(None, LiquidityPoolContract);
-    let escrow_id = env.register_contract(None, FactoringEscrowContract);
+    let registry_id = env.register(InvoiceRegistryContract, ());
+    let pool_id = env.register(LiquidityPoolContract, ());
+    let escrow_id = env.register(FactoringEscrowContract, ());
 
     let registry_client = InvoiceRegistryContractClient::new(&env, &registry_id);
     let pool_client = LiquidityPoolContractClient::new(&env, &pool_id);
@@ -171,9 +171,9 @@ fn setup<'a>() -> Ctx<'a> {
         .address();
     let usdc_admin = StellarAssetClient::new(&env, &usdc);
 
-    let registry_id = env.register_contract(None, InvoiceRegistryContract);
-    let pool_id = env.register_contract(None, LiquidityPoolContract);
-    let escrow_id = env.register_contract(None, FactoringEscrowContract);
+    let registry_id = env.register(InvoiceRegistryContract, ());
+    let pool_id = env.register(LiquidityPoolContract, ());
+    let escrow_id = env.register(FactoringEscrowContract, ());
 
     let registry = InvoiceRegistryContractClient::new(&env, &registry_id);
     let pool = LiquidityPoolContractClient::new(&env, &pool_id);
