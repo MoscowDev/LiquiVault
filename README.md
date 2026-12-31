@@ -10,13 +10,13 @@ An experimental invoice-factoring application on Stellar Soroban. A merchant rec
 
 [![Analytics dashboard showing 70,192.9419806 LVTEST in the pool after settlement](docs/images/dashboard.png)](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/dashboard)
 
-*Live Testnet app captured 25 December 2026 with the wallet disconnected. Pool totals change over time.*
+*Historical screenshot captured 25 December 2026 with the wallet disconnected. Pool totals and contract IDs have since changed; use the live setup page for current deployment details.*
 
 ## Protocol 30 build
 
 Businesses can collect cash before an invoice falls due. Liquidity providers earn a share of the discount and bear default risk. Stellar records asset transfers and account signatures. Soroban enforces invoice eligibility, pricing and tranche accounting. A document commitment cannot establish legal ownership or compel off-chain payment.
 
-The [local release candidate](CHANGELOG.md) uses Soroban SDK 30.1.0. The hosted walkthrough below uses the December 25 contracts. Use the [deployment manifest](liquivault-contracts/deployments/testnet.json) to identify its three addresses and token issuer.
+All three contracts use Soroban SDK 30.1.0. The [current Testnet manifest](liquivault-contracts/deployments/testnet.json) records the Protocol 30 contract addresses and verified invoice lifecycle. The [live frontend](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) is deployed from the current frontend source and displays the current manifest.
 
 ```mermaid
 flowchart LR
@@ -35,11 +35,13 @@ flowchart LR
 
 ## Start here
 
-The [25 December 2026 Testnet deployment](liquivault-contracts/deployments/testnet.json)
-completed 20 signed transactions. Invoice 1 settled at ledger 6434504 after
-debtor acceptance and separate verifier approval. The hosted app uses those
-contracts. Check the issuer on **Testnet setup** before adding LVTEST.
-Balances from a different issuer cannot fund this deployment.
+The current [Protocol 30 Testnet deployment](liquivault-contracts/deployments/testnet.json)
+completed 20 signed transactions on 31 December 2026. Invoice 1 settled at
+ledger 6542998 after debtor acceptance and separate verifier approval. The
+December 25 deployment is preserved as
+[historical evidence](liquivault-contracts/deployments/testnet-2026-12-25.json).
+Check the issuer on **Testnet setup** before adding LVTEST. Balances from a
+different issuer cannot fund this deployment.
 
 **Try the app and [share feedback](https://github.com/MoscowDev/LiquiVault/issues/new?template=testnet-feedback.md).**
 Start with Testnet setup. A failed connection or confusing instruction is
@@ -48,7 +50,7 @@ quote your experience in the appeal is optional.
 
 - **Try LiquiVault.** Open the [hosted Testnet demo](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site) and follow the [wallet walkthrough](docs/wallet-demo.md) for LVTEST funding, deposits, and verifier approval.
 - **Run the checks.** Follow the [contract checks](liquivault-contracts/README.md), [SDK checks](liquivault-sdk/README.md), or [frontend setup](liquivault-frontend/README.md). From the repository root, run `node scripts/check-docs.mjs`.
-- **Verify the results.** Open the [evidence index](docs/EVIDENCE.md#current-evidence) for the signed Testnet lifecycle, live wallet session, and external tester's transfer.
+- **Verify the results.** Open the [evidence index](docs/EVIDENCE.md#current-evidence) for the current signed Testnet lifecycle and separately labeled historical wallet and tester records.
 
 ## Repository layout
 
@@ -131,7 +133,7 @@ Start with the [roadmap and suggested tasks](docs/ROADMAP.md), check [open issue
 
 ## Release and validation
 
-- [Current Testnet release](docs/RELEASE_CANDIDATE.md) and [readiness checks](docs/READINESS.md)
+- [Published Testnet release](https://github.com/MoscowDev/LiquiVault/releases/tag/v0.1.0-testnet.1), [current deployment evidence](docs/EVIDENCE.md#current-evidence) and [readiness checks](docs/READINESS.md)
 - [Independent validation protocol](docs/VALIDATION_PLAN.md)
 - [Historical reports and receipts](docs/archive/README.md)
 

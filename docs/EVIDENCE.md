@@ -4,21 +4,18 @@ This page distinguishes source verification from network execution. It does not 
 
 ## Current evidence
 
-### 25 December 2026 · Unified Testnet release
+### 31 December 2026 · Protocol 30 Testnet release
 
-The [deployment record](../liquivault-contracts/deployments/testnet.json)
-contains 20 confirmed transactions, source hashes and WASM digests. Separate
-operator-controlled accounts issued invoice 1, accepted it at ledger 6434498,
-verified it at 6434500, factored it at 6434502 and settled it at 6434504.
-The 10,000 LVTEST payment covered a 9,785.6200216 advance, 192.9419806 of LP
-yield and a 21.4379978 treasury payment. Deployed capital returned to zero.
-Run `node liquivault-contracts/scripts/verify-deployment.mjs` to check the
-record. The standalone SDK also read the settled registry and escrow records.
+The [current deployment manifest](../liquivault-contracts/deployments/testnet.json)
+records run `p30-20261231-final`, three new Soroban SDK 30.1.0 contracts, WASM
+hashes and 20 signed transactions. Invoice 1 was created, accepted, independently
+verified, financed and settled. Deployed capital returned to zero. All transaction
+hashes, source accounts, success status and ledgers were checked against Horizon.
+The live [frontend setup page](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site/setup)
+shows the current receipt and contract IDs.
 
-The [hosted frontend](https://liquivault-testnet-moscowdev.dependablehamster1.chatgpt.site)
-was published from Sites commit `c9521c50b279b9f914026271b60be10a5b51df7c`.
-The static export contained all four new contract IDs and the new issuer.
-The signed run used the CLI. Independent app feedback is still pending.
+The [December 25 deployment](../liquivault-contracts/deployments/testnet-2026-12-25.json)
+is preserved separately and remains historical evidence only.
 
 ### Earlier sessions
 
