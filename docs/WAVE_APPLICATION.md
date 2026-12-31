@@ -1,3 +1,5 @@
+See the [December 31 migration review](PROTOCOL_30.md) for newer local results. The December 25 evidence below describes the previous deployment.
+
 # Stellar Wave appeal for MoscowDev/LiquiVault
 
 Prepared 25 December 2026. Submission and remaining attempts are unconfirmed.
